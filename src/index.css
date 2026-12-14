@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  /* Typography */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* 60-30-10 Palette: Warm Neutral Canvas + Espresso Ink + Saffron Spice Accent */
+  --color-canvas: #FAF9F7;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F3F0EB;
+  --color-border-hairline: #E7E3DC;
+  --color-border-strong: #D6D0C6;
+
+  --color-ink-primary: #1C1917;
+  --color-ink-secondary: #57534E;
+  --color-ink-muted: #78716C;
+
+  --color-spice-600: #D9531E;
+  --color-spice-700: #B84315;
+  --color-spice-50: #FDF3EE;
+  --color-herb-700: #1F6E43;
+
+  /* Motion */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink-primary);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-spice-600);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-spice-600);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

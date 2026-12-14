@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Customer, Chef, or Admin user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 255 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["customer", "chef", "admin"] },
+        "phone": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Chef": {
+      "title": "Chef",
+      "description": "Home chef profile and kitchen details",
+      "type": "object",
+      "properties": {
+        "chefId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "kitchenName": { "type": "string", "maxLength": 100 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "image": { "type": "string", "maxLength": 500 },
+        "fssaiLicense": { "type": "string", "maxLength": 50 },
+        "specialties": { "type": "string", "maxLength": 200 },
+        "isApproved": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["chefId", "userId", "kitchenName", "isApproved"]
+    },
+    "Meal": {
+      "title": "Meal",
+      "description": "Food item listed by a home chef",
+      "type": "object",
+      "properties": {
+        "mealId": { "type": "string", "maxLength": 128 },
+        "chefId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "price": { "type": "number" },
+        "category": { "type": "string", "maxLength": 50 },
+        "cuisine": { "type": "string", "maxLength": 50 },
+        "dietaryType": { "type": "string", "enum": ["Veg", "Non-Veg", "Jain", "Vegan"] },
+        "image": { "type": "string", "maxLength": 500 },
+        "prepTime": { "type": "string", "maxLength": 40 },
+        "isAvailable": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["mealId", "chefId", "title", "price", "category"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer food order",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "chefId": { "type": "string", "maxLength": 128 },
+        "items": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Placed", "Preparing", "Out for Delivery", "Delivered", "Cancelled"] },
+        "deliveryAddress": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["orderId", "customerId", "totalAmount", "status"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Recurring meal subscription plan",
+      "type": "object",
+      "properties": {
+        "subId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "planType": { "type": "string", "enum": ["Weekly", "Monthly"] },
+        "mealPlan": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["Active", "Paused", "Cancelled"] },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" }
+      },
+      "required": ["subId", "customerId", "planType", "status"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Customer or chef support ticket",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 150 },
+        "message": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Open", "Resolved"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["complaintId", "userId", "subject", "message", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/chefs/{chefId}": {
+      "schema": "Chef",
+      "description": "Home chef profiles"
+    },
+    "/meals/{mealId}": {
+      "schema": "Meal",
+      "description": "Available meals"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Customer orders"
+    },
+    "/subscriptions/{subId}": {
+      "schema": "Subscription",
+      "description": "Meal subscriptions"
+    },
+    "/complaints/{complaintId}": {
+      "schema": "Complaint",
+      "description": "Support tickets"
+    }
+  }
+}

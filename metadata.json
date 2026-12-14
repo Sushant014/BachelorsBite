@@ -1,0 +1,6 @@
+{
+  "name": "BachelorBite",
+  "description": "Ghar Jaisa Khana, Har Din. Premium homemade-food marketplace for fresh tiffins, thalis, and snacks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
