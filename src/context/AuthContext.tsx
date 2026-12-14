@@ -38,22 +38,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
       if (fbUser) {
-        // Fetch or create user profile in Firestore
-        const userRef = doc(db, 'users', fbUser.uid);
-        const userSnap = await getDoc(userRef);
-        if (userSnap.exists()) {
-          setUserProfile(userSnap.data() as UserProfile);
-        } else {
-          // Default new user profile as customer
-          const newProfile: UserProfile = {
-            uid: fbUser.uid,
-            email: fbUser.email || '',
-            displayName: fbUser.displayName || 'BachelorBite User',
-            role: 'customer',
-            createdAt: new Date().toISOString()
-          };
-          await setDoc(userRef, newProfile);
-          setUserProfile(newProfile);
+        const fallbackProfile: UserProfile = {
+          uid: fbUser.uid,
+          email: fbUser.email || '',
+          displayName: fbUser.displayName || 'BachelorBite User',
+          role: 'customer',
+          createdAt: new Date().toISOString(),
+        };
+        try {
+          const userRef = doc(db, 'users', fbUser.uid);
+          const userSnap = await getDoc(userRef);
+          if (userSnap.exists()) {
+            setUserProfile(userSnap.data() as UserProfile);
+          } else {
+            await setDoc(userRef, fallbackProfile);
+            setUserProfile(fallbackProfile);
+          }
+        } catch (error) {
+          console.warn('Firestore user profile unavailable; using auth profile:', error);
+          setUserProfile(fallbackProfile);
         }
       } else {
         setUserProfile(null);
@@ -68,17 +71,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const fbUser = result.user;
-      const userRef = doc(db, 'users', fbUser.uid);
-      const userSnap = await getDoc(userRef);
-      if (!userSnap.exists()) {
-        const newProfile: UserProfile = {
-          uid: fbUser.uid,
-          email: fbUser.email || '',
-          displayName: fbUser.displayName || 'BachelorBite User',
-          role: role,
-          createdAt: new Date().toISOString()
-        };
-        await setDoc(userRef, newProfile);
+      const newProfile: UserProfile = {
+        uid: fbUser.uid,
+        email: fbUser.email || '',
+        displayName: fbUser.displayName || 'BachelorBite User',
+        role,
+        createdAt: new Date().toISOString(),
+      };
+      try {
+        const userRef = doc(db, 'users', fbUser.uid);
+        const userSnap = await getDoc(userRef);
+        if (!userSnap.exists()) {
+          await setDoc(userRef, newProfile);
+          setUserProfile(newProfile);
+        } else {
+          setUserProfile(userSnap.data() as UserProfile);
+        }
+      } catch (firestoreError) {
+        console.warn('Firestore profile sync skipped while offline:', firestoreError);
         setUserProfile(newProfile);
       }
     } catch (error) {
@@ -135,7 +145,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const updated = { ...userProfile, role };
       setUserProfile(updated);
       if (firebaseUser) {
-        await setDoc(doc(db, 'users', firebaseUser.uid), updated, { merge: true });
+        try {
+          await setDoc(doc(db, 'users', firebaseUser.uid), updated, { merge: true });
+        } catch (error) {
+          console.warn('Firestore role update skipped while offline:', error);
+        }
       }
     }
   };
