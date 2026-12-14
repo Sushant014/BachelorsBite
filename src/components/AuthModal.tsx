@@ -4,8 +4,15 @@
  */
 
 import React, { useState } from 'react';
-import { ChefHat, Shield, User as UserIcon, UtensilsCrossed, X } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import {
+  AlertCircle,
+  ChefHat,
+  Shield,
+  User as UserIcon,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react';
+import { getAuthErrorMessage, useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
 import { Button } from './ui';
 
@@ -18,22 +25,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const { signInWithGoogle, signInDemo } = useAuth();
   const [selectedRole, setSelectedRole] = useState<UserRole>('customer');
   const [loading, setLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const handleGoogleAuth = async () => {
     try {
+      setAuthError(null);
       setLoading(true);
       await signInWithGoogle(selectedRole);
       onClose();
     } catch (error) {
-      console.error(error);
+      setAuthError(getAuthErrorMessage(error));
     } finally {
       setLoading(false);
     }
   };
 
   const handleDemoLogin = (role: UserRole) => {
+    setAuthError(null);
     signInDemo(role);
     onClose();
   };
@@ -62,7 +72,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => {
+              setAuthError(null);
+              onClose();
+            }}
             aria-label="Close sign in"
             className="min-h-[44px] min-w-[44px] -mt-1 -mr-1 inline-flex items-center justify-center rounded-xl text-[#57534E] cursor-pointer"
           >
@@ -95,6 +108,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           ))}
         </div>
 
+        {authError && (
+          <div
+            role="alert"
+            className="bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-xl p-3.5 text-xs leading-relaxed flex items-start gap-2.5"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{authError}</span>
+          </div>
+        )}
+
         <div className="space-y-3">
           <button
             type="button"
@@ -103,12 +126,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             className="w-full min-h-[48px] px-4 bg-white border border-[#D6D0C6] hover:border-[#1C1917] rounded-xl font-semibold text-sm text-[#1C1917] flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-50"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z" />
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.19v3.15C3.17 21.36 7.22 24 12 24z" />
-              <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.19C.43 8.1 0 9.8 0 12s.43 3.9 1.19 5.42l4.09-3.15z" />
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.17 2.64 1.19 6.58l4.09 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.19v3.15C3.17 21.36 7.22 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.19C.43 8.1 0 9.8 0 12s.43 3.9 1.19 5.42l4.09-3.15z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.17 2.64 1.19 6.58l4.09 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+              />
             </svg>
-            Continue with Google
+            {loading ? 'Signing in with Google...' : 'Continue with Google'}
           </button>
 
           <Button

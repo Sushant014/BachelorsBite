@@ -33,6 +33,7 @@ function createFirestoreInstance(): Firestore {
 export const db = createFirestoreInstance();
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 // Startup connection check (auto-detects long-polling in proxy/iframe networks)
 export async function testConnection() {
