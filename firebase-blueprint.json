@@ -75,13 +75,19 @@
       "properties": {
         "subId": { "type": "string", "maxLength": 128 },
         "customerId": { "type": "string", "maxLength": 128 },
-        "planType": { "type": "string", "enum": ["Weekly", "Monthly"] },
-        "mealPlan": { "type": "string", "maxLength": 200 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "mealId": { "type": "string", "maxLength": 128 },
+        "mealTitle": { "type": "string", "maxLength": 200 },
+        "chefName": { "type": "string", "maxLength": 100 },
+        "planType": { "type": "string", "enum": ["Daily (1 Day)", "Weekly (6 Days)", "Monthly (26 Days)"] },
+        "price": { "type": "number" },
         "status": { "type": "string", "enum": ["Active", "Paused", "Cancelled"] },
-        "startDate": { "type": "string" },
-        "endDate": { "type": "string" }
+        "startDate": { "type": "string", "maxLength": 30 },
+        "endDate": { "type": "string", "maxLength": 30 },
+        "deliveryTime": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string" }
       },
-      "required": ["subId", "customerId", "planType", "status"]
+      "required": ["subId", "customerId", "mealTitle", "planType", "status"]
     },
     "Complaint": {
       "title": "Complaint",

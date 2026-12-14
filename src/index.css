@@ -28,8 +28,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--color-canvas);
+    background-color: #EFECE6;
     color: var(--color-ink-primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #EFECE6;
+    overscroll-behavior-y: contain;
   }
 
   h1, h2, h3, .font-display {
@@ -39,12 +45,22 @@
 
   button, a, input, select, textarea {
     outline-color: var(--color-spice-600);
+    touch-action: manipulation;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-spice-600);
     outline-offset: 2px;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

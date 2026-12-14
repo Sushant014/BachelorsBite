@@ -4,7 +4,8 @@
  */
 
 import React, { useState } from 'react';
-import { ShieldCheck, ChefHat, Heart, Clock, Phone, Mail, MapPin, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Heart, Clock, Phone, Mail, MapPin, CheckCircle2 } from 'lucide-react';
+import { Button } from '../components/ui';
 
 interface StaticPageProps {
   page: string;
@@ -18,38 +19,64 @@ export const StaticPages: React.FC<StaticPageProps> = ({ page, setCurrentPage })
   // About Us
   if (page === 'about') {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 space-y-12">
-        <div className="text-center space-y-4">
-          <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">About BachelorBite</span>
-          <h1 className="text-4xl font-black text-stone-900 tracking-tight">"Ghar Jaisa Khana, Har Din."</h1>
-          <p className="text-stone-600 text-base max-w-2xl mx-auto leading-relaxed">
-            Founded by alumni and food lovers who lived away from home and missed home-cooked meals. We empower local home chefs to share authentic family recipes with students and working professionals.
+      <div className="px-4 py-6 space-y-6">
+        <div className="space-y-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D9531E]">
+            About BachelorBite
+          </p>
+          <h1 className="font-display text-3xl font-semibold text-[#1C1917] leading-tight">
+            “Ghar Jaisa Khana, Har Din.”
+          </h1>
+          <p className="text-xs text-[#57534E] leading-relaxed">
+            Built for students, bachelors, and working professionals missing clean home-cooked food. We partner with verified neighborhood home chefs to deliver honest everyday tiffins.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-white p-8 rounded-3xl border border-stone-200 text-center space-y-3">
-            <div className="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mx-auto">
-              <ShieldCheck className="w-7 h-7" />
+        <div className="space-y-3">
+          <div className="bg-white p-4 rounded-2xl border border-[#E7E3DC] flex items-start gap-3.5">
+            <div className="w-10 h-10 bg-[#FDF3EE] text-[#D9531E] rounded-xl flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
             </div>
-            <h3 className="font-extrabold text-stone-900">100% Hygienic</h3>
-            <p className="text-xs text-stone-500 leading-relaxed">Every kitchen is FSSAI verified with stringent quality & cleanliness audits.</p>
+            <div>
+              <h2 className="font-semibold text-sm text-[#1C1917]">100% Hygienic Kitchens</h2>
+              <p className="text-xs text-[#57534E] mt-0.5 leading-relaxed">
+                Every partner home kitchen undergoes FSSAI verification and cleanliness checks.
+              </p>
+            </div>
           </div>
-          <div className="bg-white p-8 rounded-3xl border border-stone-200 text-center space-y-3">
-            <div className="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mx-auto">
-              <Heart className="w-7 h-7" />
+
+          <div className="bg-white p-4 rounded-2xl border border-[#E7E3DC] flex items-start gap-3.5">
+            <div className="w-10 h-10 bg-[#FDF3EE] text-[#D9531E] rounded-xl flex items-center justify-center shrink-0">
+              <Heart className="w-5 h-5" aria-hidden="true" />
             </div>
-            <h3 className="font-extrabold text-stone-900">Pure Ghee & Love</h3>
-            <p className="text-xs text-stone-500 leading-relaxed">No artificial colors or preservatives. Just pure mom-style cooking.</p>
+            <div>
+              <h2 className="font-semibold text-sm text-[#1C1917]">Pure Ingredients</h2>
+              <p className="text-xs text-[#57534E] mt-0.5 leading-relaxed">
+                Low-oil, freshly ground spices with zero artificial colors or commercial gravies.
+              </p>
+            </div>
           </div>
-          <div className="bg-white p-8 rounded-3xl border border-stone-200 text-center space-y-3">
-            <div className="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mx-auto">
-              <Clock className="w-7 h-7" />
+
+          <div className="bg-white p-4 rounded-2xl border border-[#E7E3DC] flex items-start gap-3.5">
+            <div className="w-10 h-10 bg-[#FDF3EE] text-[#D9531E] rounded-xl flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" aria-hidden="true" />
             </div>
-            <h3 className="font-extrabold text-stone-900">Punctual Tiffins</h3>
-            <p className="text-xs text-stone-500 leading-relaxed">Hot lunch & dinner delivered right before your meal times.</p>
+            <div>
+              <h2 className="font-semibold text-sm text-[#1C1917]">Punctual Daily Slots</h2>
+              <p className="text-xs text-[#57534E] mt-0.5 leading-relaxed">
+                Warm lunch and dinner slots delivered right on time to your hostel or apartment.
+              </p>
+            </div>
           </div>
         </div>
+
+        <Button
+          fullWidth
+          className="min-h-[46px] rounded-xl"
+          onClick={() => setCurrentPage('explore')}
+        >
+          Explore Homemade Meals
+        </Button>
       </div>
     );
   }
@@ -57,69 +84,100 @@ export const StaticPages: React.FC<StaticPageProps> = ({ page, setCurrentPage })
   // Contact Us
   if (page === 'contact') {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 space-y-12">
-        <div className="text-center space-y-3">
-          <h1 className="text-4xl font-black text-stone-900 tracking-tight">Contact BachelorBite Support</h1>
-          <p className="text-stone-600 text-sm">Have questions about tiffin plans or deliveries? Reach out to us anytime.</p>
+      <div className="px-4 py-6 space-y-5">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl font-semibold text-[#1C1917]">
+            Contact Support
+          </h1>
+          <p className="text-xs text-[#57534E]">
+            Questions about tiffin subscriptions or daily slots? Reach out anytime.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <div className="space-y-6">
-            <div className="flex items-center gap-4 bg-white p-6 rounded-3xl border border-stone-200 shadow-sm">
-              <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center">
-                <Phone className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-stone-400">Call Us</p>
-                <p className="text-sm font-extrabold text-stone-900">+91 98765 43210</p>
-              </div>
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-[#E7E3DC]">
+            <div className="w-10 h-10 bg-[#FDF3EE] text-[#D9531E] rounded-xl flex items-center justify-center shrink-0">
+              <Phone className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div className="flex items-center gap-4 bg-white p-6 rounded-3xl border border-stone-200 shadow-sm">
-              <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center">
-                <Mail className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-stone-400">Email Us</p>
-                <p className="text-sm font-extrabold text-stone-900">support@bachelorbite.com</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 bg-white p-6 rounded-3xl border border-stone-200 shadow-sm">
-              <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center">
-                <MapPin className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-stone-400">Headquarters</p>
-                <p className="text-sm font-extrabold text-stone-900">IIT Campus & Tech Hubs, India</p>
-              </div>
+            <div>
+              <p className="text-[11px] font-medium text-[#78716C]">Call Us</p>
+              <p className="text-xs font-semibold text-[#1C1917]">+91 98765 43210</p>
             </div>
           </div>
 
-          <div className="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6">
-            <h3 className="text-xl font-extrabold text-stone-900">Send a Message</h3>
-            {contactSubmitted && (
-              <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-2xl font-bold text-sm flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
-                Message sent successfully! We will get back to you within 2 hours.
-              </div>
-            )}
-            <form onSubmit={(e) => { e.preventDefault(); setContactSubmitted(true); }} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Your Name</label>
-                <input type="text" required className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm" placeholder="Rahul Sharma" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Email Address</label>
-                <input type="email" required className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm" placeholder="rahul@example.com" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Message</label>
-                <textarea rows={4} required className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm" placeholder="How can we help you?" />
-              </div>
-              <button type="submit" className="w-full bg-orange-600 hover:bg-orange-700 text-white py-4 rounded-2xl font-extrabold text-sm shadow-lg transition">
-                Send Message
-              </button>
-            </form>
+          <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-[#E7E3DC]">
+            <div className="w-10 h-10 bg-[#FDF3EE] text-[#D9531E] rounded-xl flex items-center justify-center shrink-0">
+              <Mail className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-[#78716C]">Email Support</p>
+              <p className="text-xs font-semibold text-[#1C1917]">support@bachelorbite.com</p>
+            </div>
           </div>
+
+          <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-[#E7E3DC]">
+            <div className="w-10 h-10 bg-[#FDF3EE] text-[#D9531E] rounded-xl flex items-center justify-center shrink-0">
+              <MapPin className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-[#78716C]">Service Areas</p>
+              <p className="text-xs font-semibold text-[#1C1917]">Campus & Tech Hubs, India</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white p-4 rounded-2xl border border-[#E7E3DC] space-y-4">
+          <h2 className="font-display text-lg font-semibold text-[#1C1917]">Send a Message</h2>
+          {contactSubmitted && (
+            <div className="bg-[#EBF5EE] border border-[#C6E5CF] text-[#1F6E43] p-3 rounded-xl font-semibold text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Message received! Our support desk will respond shortly.
+            </div>
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setContactSubmitted(true);
+            }}
+            className="space-y-3"
+          >
+            <div>
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Your Name
+              </label>
+              <input
+                type="text"
+                required
+                className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm"
+                placeholder="Rahul Sharma"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm"
+                placeholder="rahul@example.com"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Message
+              </label>
+              <textarea
+                rows={3}
+                required
+                className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm"
+                placeholder="How can we help you?"
+              />
+            </div>
+            <Button type="submit" fullWidth className="min-h-[46px] rounded-xl">
+              Send Message
+            </Button>
+          </form>
         </div>
       </div>
     );
@@ -128,43 +186,83 @@ export const StaticPages: React.FC<StaticPageProps> = ({ page, setCurrentPage })
   // Become a Chef
   if (page === 'become-chef') {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 space-y-12">
-        <div className="text-center space-y-4 max-w-2xl mx-auto">
-          <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">Join BachelorBite</span>
-          <h1 className="text-4xl font-black text-stone-900 tracking-tight">Turn Your Cooking Passion Into Income</h1>
-          <p className="text-stone-600 text-sm leading-relaxed">
-            Are you a passionate home chef? Join BachelorBite to cook delicious tiffins and thalis from your home kitchen and earn up to ₹50,000+ monthly.
+      <div className="px-4 py-6 space-y-5">
+        <div className="space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D9531E]">
+            Join BachelorBite
+          </p>
+          <h1 className="font-display text-2xl font-semibold text-[#1C1917] leading-tight">
+            Turn Your Cooking Into Income
+          </h1>
+          <p className="text-xs text-[#57534E] leading-relaxed">
+            Register your home kitchen to serve freshly cooked tiffins and thalis to local students and working professionals.
           </p>
         </div>
 
-        <div className="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 max-w-2xl mx-auto">
-          <h3 className="text-xl font-extrabold text-stone-900">Home Chef Registration Form</h3>
+        <div className="bg-white p-4 rounded-2xl border border-[#E7E3DC] space-y-4">
+          <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+            Home Chef Registration
+          </h2>
           {chefSubmitted && (
-            <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-2xl font-bold text-sm flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
-              Application submitted successfully! Our quality team will contact you for FSSAI verification.
+            <div className="bg-[#EBF5EE] border border-[#C6E5CF] text-[#1F6E43] p-3 rounded-xl font-semibold text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Application submitted! Our quality team will contact you for FSSAI verification.
             </div>
           )}
-          <form onSubmit={(e) => { e.preventDefault(); setChefSubmitted(true); }} className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setChefSubmitted(true);
+            }}
+            className="space-y-3"
+          >
             <div>
-              <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Chef Full Name</label>
-              <input type="text" required className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm" placeholder="Aunty Sharma" />
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Chef Full Name
+              </label>
+              <input
+                type="text"
+                required
+                className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm"
+                placeholder="Aunty Sharma"
+              />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Kitchen Name</label>
-              <input type="text" required className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm" placeholder="Sharma's Homestyle Kitchen" />
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Kitchen Name
+              </label>
+              <input
+                type="text"
+                required
+                className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm"
+                placeholder="Sharma's Homestyle Kitchen"
+              />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-stone-600 mb-1">FSSAI License Number</label>
-              <input type="text" required className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm" placeholder="22721145000189" />
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                FSSAI License Number
+              </label>
+              <input
+                type="text"
+                required
+                className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm"
+                placeholder="22721145000189"
+              />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Specialties & Signature Dishes</label>
-              <input type="text" required className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm" placeholder="North Indian Thali, Rajma Chawal" />
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Specialties & Signature Dishes
+              </label>
+              <input
+                type="text"
+                required
+                className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm"
+                placeholder="North Indian Thali, Rajma Chawal"
+              />
             </div>
-            <button type="submit" className="w-full bg-orange-600 hover:bg-orange-700 text-white py-4 rounded-2xl font-extrabold text-sm shadow-lg transition">
+            <Button type="submit" fullWidth className="min-h-[46px] rounded-xl">
               Submit Chef Application
-            </button>
+            </Button>
           </form>
         </div>
       </div>
@@ -174,22 +272,41 @@ export const StaticPages: React.FC<StaticPageProps> = ({ page, setCurrentPage })
   // FAQs
   if (page === 'faqs') {
     const faqs = [
-      { q: 'How does BachelorBite ensure food hygiene?', a: 'All home chefs go through strict FSSAI license verification, kitchen hygiene audits, and regular quality checks by our food safety team.' },
-      { q: 'Can I pause my tiffin subscription when traveling?', a: 'Yes! You can pause or skip your tiffin delivery directly from your Customer Dashboard with 24 hours notice.' },
-      { q: 'What are the delivery timings?', a: 'Lunch is delivered between 12:30 PM - 01:30 PM, and Dinner is delivered between 07:30 PM - 08:30 PM.' },
-      { q: 'How do I become a home chef on BachelorBite?', a: 'Click on "Become a Chef", fill out your kitchen details and FSSAI license, and our onboarding team will verify your kitchen.' }
+      {
+        q: 'How does BachelorBite ensure food hygiene?',
+        a: 'All home chefs go through FSSAI license verification, kitchen hygiene checks, and regular quality audits.',
+      },
+      {
+        q: 'Can I pause my tiffin subscription when traveling?',
+        a: 'Yes. You can pause or skip deliveries directly from your Customer Dashboard with 24 hours notice.',
+      },
+      {
+        q: 'What are the daily delivery timings?',
+        a: 'Lunch is delivered between 12:30 PM – 01:30 PM, and Dinner between 07:30 PM – 08:30 PM.',
+      },
+      {
+        q: 'How do I become a home chef on BachelorBite?',
+        a: 'Open Become a Chef, submit your kitchen details and FSSAI license, and our onboarding team will verify your kitchen.',
+      },
     ];
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 space-y-8">
-        <div className="text-center space-y-3">
-          <h1 className="text-4xl font-black text-stone-900 tracking-tight">Frequently Asked Questions</h1>
-          <p className="text-stone-600 text-sm">Everything you need to know about BachelorBite tiffins and subscriptions.</p>
+      <div className="px-4 py-6 space-y-5">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl font-semibold text-[#1C1917]">
+            Frequently Asked Questions
+          </h1>
+          <p className="text-xs text-[#57534E]">
+            Everything you need to know about BachelorBite tiffins and plans.
+          </p>
         </div>
-        <div className="space-y-4">
+        <div className="space-y-3">
           {faqs.map((faq, i) => (
-            <div key={i} className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm space-y-2">
-              <h3 className="font-extrabold text-stone-900">{faq.q}</h3>
-              <p className="text-stone-600 text-sm leading-relaxed">{faq.a}</p>
+            <div
+              key={i}
+              className="bg-white p-4 rounded-2xl border border-[#E7E3DC] space-y-1.5"
+            >
+              <h2 className="font-semibold text-sm text-[#1C1917]">{faq.q}</h2>
+              <p className="text-xs text-[#57534E] leading-relaxed">{faq.a}</p>
             </div>
           ))}
         </div>
@@ -198,19 +315,33 @@ export const StaticPages: React.FC<StaticPageProps> = ({ page, setCurrentPage })
   }
 
   // Legal Policies (Privacy, Terms, Refund)
+  const titleMap: Record<string, string> = {
+    privacy: 'Privacy Policy',
+    terms: 'Terms & Conditions',
+    refund: 'Refund & Cancellation Policy',
+  };
+
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16 space-y-6">
-      <h1 className="text-3xl font-black text-stone-900 tracking-tight capitalize">{page.replace('-', ' ')}</h1>
-      <div className="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm space-y-4 text-sm text-stone-600 leading-relaxed">
+    <div className="px-4 py-6 space-y-4">
+      <h1 className="font-display text-2xl font-semibold text-[#1C1917]">
+        {titleMap[page] || page.replace('-', ' ')}
+      </h1>
+      <div className="bg-white p-4 rounded-2xl border border-[#E7E3DC] space-y-3 text-xs text-[#57534E] leading-relaxed">
         <p>
-          Welcome to BachelorBite. This document outlines our legal policies, terms and conditions, privacy commitments, and refund guidelines.
+          Welcome to BachelorBite. This document outlines our platform terms, privacy commitments, and tiffin cancellation guidelines.
         </p>
-        <h3 className="font-extrabold text-stone-900 pt-4">1. Acceptance of Terms</h3>
-        <p>By using BachelorBite and ordering homemade tiffins or subscribing to meal plans, you agree to abide by our community guidelines and FSSAI safety standards.</p>
-        <h3 className="font-extrabold text-stone-900 pt-4">2. Privacy & Data Security</h3>
-        <p>We respect your personal privacy. Data such as your delivery address and phone number is strictly used for tiffin delivery coordination.</p>
-        <h3 className="font-extrabold text-stone-900 pt-4">3. Refunds & Cancellations</h3>
-        <p>Tiffin orders can be cancelled or rescheduled up to 4 hours before the designated delivery slot. Subscription refunds are processed on a pro-rata basis.</p>
+        <h2 className="font-semibold text-sm text-[#1C1917] pt-2">1. Acceptance of Terms</h2>
+        <p>
+          By ordering homemade meals or subscribing to tiffin plans on BachelorBite, you agree to our community guidelines and FSSAI safety standards.
+        </p>
+        <h2 className="font-semibold text-sm text-[#1C1917] pt-2">2. Privacy & Data Security</h2>
+        <p>
+          Delivery addresses and contact details are used strictly to coordinate daily meal deliveries and customer support.
+        </p>
+        <h2 className="font-semibold text-sm text-[#1C1917] pt-2">3. Refunds & Cancellations</h2>
+        <p>
+          Single orders may be cancelled up to 4 hours before the delivery slot. Subscription pauses and pro-rata refunds are handled through your dashboard.
+        </p>
       </div>
     </div>
   );

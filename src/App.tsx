@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { MarketplaceProvider } from './context/MarketplaceContext';
 import { Navbar } from './components/Navbar';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { AuthModal } from './components/AuthModal';
@@ -17,7 +18,7 @@ import { ChefProfiles } from './pages/ChefProfiles';
 import { Subscriptions } from './pages/Subscriptions';
 import { MealDetails } from './pages/MealDetails';
 import { Checkout } from './pages/Checkout';
-import { CustomerDashboard } from './pages/CustomerDashboard';
+import { CustomerDashboard, CustomerDashboardTab } from './pages/CustomerDashboard';
 import { ChefDashboard } from './pages/ChefDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { StaticPages } from './pages/StaticPages';
@@ -25,6 +26,7 @@ import { ChefProfile, Meal } from './types';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<string>('home');
+  const [customerDashboardTab, setCustomerDashboardTab] = useState<CustomerDashboardTab>('orders');
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
   const [selectedChefId, setSelectedChefId] = useState<string | null>(null);
   const [exploreQuery, setExploreQuery] = useState<string>('');
@@ -70,14 +72,25 @@ export default function App() {
     if (page !== 'chefs') {
       setSelectedChefId(null);
     }
+    if (page === 'customer-dashboard') {
+      setCustomerDashboardTab('orders');
+    }
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenMySubscriptions = () => {
+    setCustomerDashboardTab('subscriptions');
+    setCurrentPage('customer-dashboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const hideBottomNav = currentPage === 'meal-details';
+
   return (
     <AuthProvider>
       <MarketplaceProvider>
-        <div className="min-h-screen bg-[#FAF9F7] flex flex-col font-sans text-[#1C1917]">
+        <div className="min-h-[100dvh] w-full max-w-[430px] mx-auto bg-[#FAF9F7] shadow-xl border-x border-[#E7E3DC] flex flex-col font-sans text-[#1C1917] relative">
           <Navbar
             currentPage={currentPage}
             setCurrentPage={handlePageChange}
@@ -115,7 +128,10 @@ export default function App() {
               />
             )}
             {currentPage === 'subscriptions' && (
-              <Subscriptions setCurrentPage={handlePageChange} />
+              <Subscriptions
+                setCurrentPage={handlePageChange}
+                onOpenMySubscriptions={handleOpenMySubscriptions}
+              />
             )}
             {currentPage === 'meal-details' && (
               <MealDetails
@@ -123,18 +139,32 @@ export default function App() {
                 setCurrentPage={handlePageChange}
                 onOpenCart={() => setIsCartOpen(true)}
                 onViewChefProfile={handleViewChefProfile}
+                onOpenMySubscriptions={handleOpenMySubscriptions}
               />
             )}
             {currentPage === 'checkout' && <Checkout setCurrentPage={handlePageChange} />}
-            {currentPage === 'customer-dashboard' && <CustomerDashboard />}
+            {currentPage === 'customer-dashboard' && (
+              <CustomerDashboard
+                initialTab={customerDashboardTab}
+                onBrowsePlans={() => handlePageChange('subscriptions')}
+              />
+            )}
             {currentPage === 'chef-dashboard' && <ChefDashboard />}
             {currentPage === 'admin-dashboard' && <AdminDashboard />}
-            {['about', 'contact', 'become-chef', 'faqs', 'privacy', 'terms', 'refund'].includes(currentPage) && (
-              <StaticPages page={currentPage} setCurrentPage={handlePageChange} />
-            )}
+            {['about', 'contact', 'become-chef', 'faqs', 'privacy', 'terms', 'refund'].includes(
+              currentPage
+            ) && <StaticPages page={currentPage} setCurrentPage={handlePageChange} />}
           </main>
 
-          <Footer setCurrentPage={handlePageChange} />
+          {!hideBottomNav && <Footer setCurrentPage={handlePageChange} />}
+
+          {!hideBottomNav && (
+            <MobileBottomNav
+              currentPage={currentPage}
+              setCurrentPage={handlePageChange}
+              onOpenCart={() => setIsCartOpen(true)}
+            />
+          )}
 
           <CartDrawer
             isOpen={isCartOpen}
@@ -142,10 +172,7 @@ export default function App() {
             onProceedToCheckout={() => handlePageChange('checkout')}
           />
 
-          <AuthModal
-            isOpen={isAuthOpen}
-            onClose={() => setIsAuthOpen(false)}
-          />
+          <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
         </div>
       </MarketplaceProvider>
     </AuthProvider>

@@ -5,14 +5,14 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ShoppingBag,
-  Search,
-  Menu,
-  X,
-  ChevronDown,
-  LogOut,
+  ArrowLeft,
   LayoutDashboard,
+  LogOut,
+  Menu,
+  Search,
+  User as UserIcon,
   UtensilsCrossed,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -28,84 +28,63 @@ interface NavbarProps {
   onSearchNavigate: (query: string) => void;
 }
 
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home' },
-  { id: 'explore', label: 'Explore Meals' },
-  { id: 'chefs', label: 'Home Chefs' },
-  { id: 'subscriptions', label: 'Subscriptions' },
-  { id: 'about', label: 'About' },
-];
+const PAGE_TITLES: Record<string, string> = {
+  explore: 'Explore Meals',
+  chefs: 'Home Chefs',
+  subscriptions: 'Meal Plans',
+  'meal-details': 'Meal Details',
+  checkout: 'Checkout',
+  'customer-dashboard': 'My Account',
+  'chef-dashboard': 'Chef Studio',
+  'admin-dashboard': 'Admin Control',
+  about: 'About BachelorBite',
+  contact: 'Customer Support',
+  'become-chef': 'Become a Chef',
+  faqs: 'FAQs',
+  privacy: 'Privacy Policy',
+  terms: 'Terms & Conditions',
+  refund: 'Refund Policy',
+};
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentPage,
   setCurrentPage,
-  onOpenCart,
   onOpenAuth,
   onSelectMeal,
   onSearchNavigate,
 }) => {
   const { userProfile, signOut, signInDemo } = useAuth();
-  const { cart, meals } = useMarketplace();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const { meals } = useMarketplace();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchInput, setSearchInput] = useState('');
-
-  const accountRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const isHome = currentPage === 'home';
 
   const searchMatches = useMemo(() => {
     const q = searchInput.trim().toLowerCase();
-    if (!q) return meals.slice(0, 4);
+    if (!q) return meals.slice(0, 5);
     return meals
       .filter(
         (m) =>
           m.title.toLowerCase().includes(q) ||
           m.chefName.toLowerCase().includes(q) ||
           m.category.toLowerCase().includes(q) ||
-          (m.cuisine && m.cuisine.toLowerCase().includes(q)) ||
-          m.description.toLowerCase().includes(q)
+          (m.cuisine && m.cuisine.toLowerCase().includes(q))
       )
-      .slice(0, 5);
+      .slice(0, 6);
   }, [meals, searchInput]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
-        setAccountMenuOpen(false);
-      }
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
-        setSearchOpen(false);
-      }
-    };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setAccountMenuOpen(false);
-        setSearchOpen(false);
-        setMobileMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, []);
-
-  useEffect(() => {
     if (searchOpen) {
-      window.setTimeout(() => searchInputRef.current?.focus(), 40);
+      window.setTimeout(() => searchInputRef.current?.focus(), 60);
     }
   }, [searchOpen]);
 
   const navigateTo = (page: string) => {
     setCurrentPage(page);
-    setMobileMenuOpen(false);
-    setAccountMenuOpen(false);
+    setMenuOpen(false);
     setSearchOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -123,331 +102,303 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const query = searchInput.trim();
+    const q = searchInput.trim();
     setSearchOpen(false);
-    setMobileMenuOpen(false);
-    onSearchNavigate(query);
+    onSearchNavigate(q);
   };
 
-  const handlePickMeal = (meal: Meal) => {
-    setSearchOpen(false);
-    setSearchInput('');
-    onSelectMeal(meal);
+  const handleBack = () => {
+    if (currentPage === 'meal-details') {
+      navigateTo('explore');
+    } else {
+      navigateTo('home');
+    }
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF9F7]/95 backdrop-blur-md border-b border-[#E7E3DC]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-6">
-        {/* Zone 1: Brand Logo & Tagline */}
-        <button
-          type="button"
-          onClick={() => navigateTo('home')}
-          className="flex items-center gap-2.5 text-left group shrink-0 cursor-pointer"
-        >
-          <span
-            aria-hidden="true"
-            className="w-9 h-9 rounded-lg bg-[#D9531E] text-white flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-[1.03]"
-          >
-            <UtensilsCrossed className="w-4 h-4" />
-          </span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[#1C1917] group-hover:text-[#D9531E] transition-colors whitespace-nowrap">
-              BachelorBite
-            </span>
-            <span className="text-[11px] font-medium text-[#78716C] whitespace-nowrap">
-              Ghar Jaisa Khana, Har Din.
-            </span>
-          </span>
-        </button>
-
-        {/* Zone 2: Primary Desktop Navigation */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
-          {NAV_ITEMS.map((item) => {
-            const isActive = currentPage === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateTo(item.id)}
-                className={`relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  isActive ? 'text-[#1C1917]' : 'text-[#57534E] hover:text-[#1C1917]'
-                }`}
-              >
-                {item.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#D9531E] transition-transform duration-150 origin-left ${
-                    isActive ? 'scale-x-100' : 'scale-x-0'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Zone 3: Search, Cart, Login / Register */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {/* Live Search Popover */}
-          <div className="relative" ref={searchRef}>
+    <>
+      <header className="sticky top-0 z-30 bg-[#FAF9F7]/95 backdrop-blur-md border-b border-[#E7E3DC]">
+        <div className="px-4 h-14 flex items-center justify-between gap-2">
+          {/* Left Slot: Brand Logo & Tagline on Home, Back Arrow + Title on inner pages */}
+          {isHome ? (
             <button
               type="button"
-              onClick={() => setSearchOpen((prev) => !prev)}
-              aria-label="Search meals"
-              aria-expanded={searchOpen}
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-[#1C1917] hover:bg-[#F3F0EB] transition-colors cursor-pointer"
+              onClick={() => navigateTo('home')}
+              className="flex items-center gap-2.5 text-left min-w-0 cursor-pointer"
             >
-              <Search className="w-4 h-4" aria-hidden="true" />
+              <span
+                aria-hidden="true"
+                className="w-8 h-8 rounded-lg bg-[#D9531E] text-white flex items-center justify-center shrink-0"
+              >
+                <UtensilsCrossed className="w-4 h-4" />
+              </span>
+              <span className="flex flex-col leading-tight min-w-0">
+                <span className="font-display text-lg font-semibold tracking-tight text-[#1C1917] truncate">
+                  BachelorBite
+                </span>
+                <span className="text-[10px] font-medium text-[#78716C] truncate">
+                  Ghar Jaisa Khana, Har Din.
+                </span>
+              </span>
             </button>
-
-            {searchOpen && (
-              <div className="absolute right-0 mt-2 w-[min(92vw,360px)] bg-white border border-[#E7E3DC] rounded-xl shadow-xl p-3 z-50">
-                <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Search
-                      className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                      aria-hidden="true"
-                    />
-                    <input
-                      ref={searchInputRef}
-                      type="search"
-                      value={searchInput}
-                      onChange={(e) => setSearchInput(e.target.value)}
-                      placeholder="Search thali, rajma, chef..."
-                      aria-label="Search homemade meals"
-                      className="w-full min-h-[40px] pl-9 pr-3 py-2 bg-[#FAF9F7] border border-[#D6D0C6] rounded-lg text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#D9531E]"
-                    />
-                  </div>
-                  <Button type="submit" size="sm">
-                    Search
-                  </Button>
-                </form>
-
-                <div className="mt-3 pt-2 border-t border-[#E7E3DC]">
-                  <p className="text-[11px] font-semibold text-[#78716C] px-2 mb-1.5">
-                    {searchInput.trim() ? 'Matching meals' : 'Popular right now'}
-                  </p>
-                  {searchMatches.length > 0 ? (
-                    <ul className="divide-y divide-[#F3F0EB]">
-                      {searchMatches.map((meal) => (
-                        <li key={meal.mealId}>
-                          <button
-                            type="button"
-                            onClick={() => handlePickMeal(meal)}
-                            className="w-full px-2 py-2.5 text-left hover:bg-[#FAF9F7] rounded-lg flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                          >
-                            <div className="min-w-0">
-                              <p className="text-sm font-medium text-[#1C1917] truncate">
-                                {meal.title}
-                              </p>
-                              <p className="text-xs text-[#78716C] truncate">
-                                {meal.chefName} · {meal.category}
-                              </p>
-                            </div>
-                            <span className="text-xs font-semibold text-[#1C1917] tabular-nums shrink-0">
-                              ₹{meal.price}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs text-[#78716C] px-2 py-4 text-center">
-                      No meals found for “{searchInput}”.
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Cart Icon */}
-          <button
-            type="button"
-            onClick={onOpenCart}
-            aria-label={`Shopping cart, ${totalCartCount} items`}
-            className="min-h-[40px] px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium text-[#1C1917] hover:bg-[#F3F0EB] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <ShoppingBag className="w-4 h-4 text-[#1C1917]" aria-hidden="true" />
-            <span className="hidden sm:inline">Cart</span>
-            <span className="tabular-nums text-xs font-semibold text-[#D9531E]">
-              ({totalCartCount})
-            </span>
-          </button>
-
-          {/* Login / Register or User Menu */}
-          {userProfile ? (
-            <div className="relative" ref={accountRef}>
+          ) : (
+            <div className="flex items-center gap-1 min-w-0">
               <button
                 type="button"
-                onClick={() => setAccountMenuOpen((prev) => !prev)}
-                aria-expanded={accountMenuOpen}
-                className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#1C1917] text-white hover:bg-[#292524] transition-colors inline-flex items-center gap-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={handleBack}
+                aria-label="Go back"
+                className="min-h-[44px] min-w-[44px] -ml-2 inline-flex items-center justify-center rounded-xl text-[#1C1917] hover:bg-[#F3F0EB] transition-colors cursor-pointer shrink-0"
               >
-                <span className="max-w-[100px] truncate">
-                  {userProfile.displayName.split(' ')[0]}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
+                <ArrowLeft className="w-5 h-5" />
               </button>
-
-              {accountMenuOpen && (
-                <div className="absolute right-0 mt-2 w-60 bg-white border border-[#E7E3DC] rounded-xl shadow-lg py-2 z-50">
-                  <div className="px-4 py-2.5 border-b border-[#E7E3DC]">
-                    <p className="text-sm font-semibold text-[#1C1917] truncate">
-                      {userProfile.displayName}
-                    </p>
-                    <p className="text-xs text-[#78716C] truncate mt-0.5">
-                      {userProfile.email} · {userProfile.role}
-                    </p>
-                  </div>
-
-                  <div className="py-1">
-                    <button
-                      type="button"
-                      onClick={() => openDashboard(userProfile.role)}
-                      className="w-full text-left px-4 py-2.5 text-sm font-medium text-[#1C1917] hover:bg-[#FAF9F7] flex items-center gap-2.5 cursor-pointer"
-                    >
-                      <LayoutDashboard className="w-4 h-4 text-[#D9531E]" aria-hidden="true" />
-                      Open {userProfile.role} dashboard
-                    </button>
-                  </div>
-
-                  <div className="px-4 py-2 border-t border-[#E7E3DC]">
-                    <p className="text-xs font-medium text-[#78716C] mb-1.5">Switch workspace role</p>
-                    <div className="grid grid-cols-3 gap-1">
-                      {(['customer', 'chef', 'admin'] as UserRole[]).map((role) => (
-                        <button
-                          key={role}
-                          type="button"
-                          onClick={() => handleRoleSwitch(role)}
-                          className={`py-1.5 px-2 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
-                            userProfile.role === role
-                              ? 'bg-[#D9531E] text-white'
-                              : 'bg-[#F3F0EB] text-[#57534E] hover:text-[#1C1917]'
-                          }`}
-                        >
-                          {role}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-1 border-t border-[#E7E3DC]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        signOut();
-                        setAccountMenuOpen(false);
-                      }}
-                      className="w-full text-left px-4 py-2.5 text-sm font-medium text-[#B84315] hover:bg-[#FDF3EE] flex items-center gap-2.5 cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" aria-hidden="true" />
-                      Sign out
-                    </button>
-                  </div>
-                </div>
-              )}
+              <span className="font-display text-base font-semibold text-[#1C1917] truncate">
+                {PAGE_TITLES[currentPage] || 'BachelorBite'}
+              </span>
             </div>
-          ) : (
-            <Button size="sm" onClick={onOpenAuth}>
-              Login / Register
-            </Button>
           )}
 
-          {/* Mobile Drawer Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#1C1917] hover:bg-[#F3F0EB] transition-colors cursor-pointer"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Right Slot: Search + Account/Menu (44x44px hitboxes) */}
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search meals"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#1C1917] hover:bg-[#F3F0EB] transition-colors cursor-pointer"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu and account"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#1C1917] hover:bg-[#F3F0EB] transition-colors cursor-pointer"
+            >
+              {userProfile ? (
+                <span className="w-8 h-8 rounded-full bg-[#1C1917] text-white text-xs font-bold flex items-center justify-center">
+                  {userProfile.displayName[0]}
+                </span>
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Responsive Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-[#E7E3DC] px-4 py-4 space-y-3 shadow-lg">
-          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search
-                className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search homemade meals..."
-                aria-label="Search homemade meals"
-                className="w-full min-h-[44px] pl-9 pr-3 py-2 bg-[#FAF9F7] border border-[#D6D0C6] rounded-lg text-sm text-[#1C1917]"
-              />
+      {/* Mobile Search Bottom Sheet */}
+      {searchOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#1C1917]/50 backdrop-blur-xs flex items-end justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search homemade meals"
+        >
+          <div className="w-full max-w-[430px] bg-white rounded-t-3xl shadow-2xl max-h-[82dvh] flex flex-col">
+            <div className="w-10 h-1.5 bg-[#D6D0C6] rounded-full mx-auto mt-3 mb-2" />
+            <div className="px-4 pb-3 border-b border-[#E7E3DC] flex items-center justify-between">
+              <h2 className="font-display text-lg font-semibold text-[#1C1917]">Search Meals</h2>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#57534E] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <Button type="submit" size="sm">
-              Go
-            </Button>
-          </form>
 
-          <nav aria-label="Mobile navigation" className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const isActive = currentPage === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigateTo(item.id)}
-                  className={`w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[#FDF3EE] text-[#D9531E] font-semibold'
-                      : 'text-[#1C1917] hover:bg-[#FAF9F7]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => navigateTo('become-chef')}
-              className={`w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                currentPage === 'become-chef'
-                  ? 'bg-[#FDF3EE] text-[#D9531E] font-semibold'
-                  : 'text-[#1C1917] hover:bg-[#FAF9F7]'
-              }`}
-            >
-              Become a Chef
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('contact')}
-              className={`w-full min-h-[44px] text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                currentPage === 'contact'
-                  ? 'bg-[#FDF3EE] text-[#D9531E] font-semibold'
-                  : 'text-[#1C1917] hover:bg-[#FAF9F7]'
-              }`}
-            >
-              Contact Us
-            </button>
-          </nav>
+            <div className="p-4 space-y-4 overflow-y-auto">
+              <form onSubmit={handleSearchSubmit} className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search
+                    className="w-4 h-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Thali, rajma, idli, chef name..."
+                    className="w-full min-h-[44px] pl-10 pr-3 py-2.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm text-[#1C1917] focus:bg-white focus:border-[#D9531E]"
+                  />
+                </div>
+                <Button type="submit" size="md">
+                  Go
+                </Button>
+              </form>
 
-          <div className="pt-3 border-t border-[#E7E3DC]">
-            <p className="px-2 text-xs font-medium text-[#78716C] mb-2">Quick role preview</p>
-            <div className="grid grid-cols-3 gap-2">
-              {(['customer', 'chef', 'admin'] as UserRole[]).map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  onClick={() => handleRoleSwitch(role)}
-                  className="min-h-[40px] rounded-lg border border-[#E7E3DC] bg-[#FAF9F7] text-xs font-semibold capitalize text-[#1C1917] hover:border-[#D9531E] hover:text-[#D9531E] transition-colors cursor-pointer"
-                >
-                  {role}
-                </button>
-              ))}
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-[#78716C] px-1 mb-2">
+                  {searchInput.trim() ? 'Matching dishes' : 'Popular dishes'}
+                </p>
+                {searchMatches.length > 0 ? (
+                  <ul className="divide-y divide-[#F3F0EB]">
+                    {searchMatches.map((meal) => (
+                      <li key={meal.mealId}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchOpen(false);
+                            setSearchInput('');
+                            onSelectMeal(meal);
+                          }}
+                          className="w-full min-h-[56px] px-2 py-2.5 text-left flex items-center justify-between gap-3 active:bg-[#FAF9F7] rounded-xl cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[#1C1917] truncate">
+                              {meal.title}
+                            </p>
+                            <p className="text-xs text-[#78716C] truncate">
+                              {meal.chefName} · {meal.category}
+                            </p>
+                          </div>
+                          <span className="text-sm font-bold text-[#1C1917] tabular-nums shrink-0">
+                            ₹{meal.price}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-[#78716C] py-6 text-center">
+                    No dishes found for “{searchInput}”.
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
       )}
-    </header>
+
+      {/* Mobile Account & Menu Bottom Sheet */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#1C1917]/50 backdrop-blur-xs flex items-end justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="App navigation and account"
+        >
+          <div className="w-full max-w-[430px] bg-white rounded-t-3xl shadow-2xl max-h-[86dvh] flex flex-col">
+            <div className="w-10 h-1.5 bg-[#D6D0C6] rounded-full mx-auto mt-3 mb-2" />
+            <div className="px-5 pb-3 border-b border-[#E7E3DC] flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+                  Menu & Account
+                </h2>
+                <p className="text-xs text-[#78716C]">Ghar Jaisa Khana, Har Din.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close menu"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#57534E] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5 overflow-y-auto pb-8">
+              {/* Account Card */}
+              {userProfile ? (
+                <div className="bg-[#FAF9F7] border border-[#E7E3DC] rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#1C1917] truncate">
+                        {userProfile.displayName}
+                      </p>
+                      <p className="text-xs text-[#78716C] truncate">
+                        {userProfile.email} · {userProfile.role}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        signOut();
+                        setMenuOpen(false);
+                      }}
+                      aria-label="Sign out"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#B84315] hover:bg-[#FDF3EE] cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <Button
+                    size="md"
+                    fullWidth
+                    onClick={() => openDashboard(userProfile.role)}
+                  >
+                    <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
+                    Open {userProfile.role} dashboard
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  size="lg"
+                  fullWidth
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenAuth();
+                  }}
+                >
+                  <UserIcon className="w-4 h-4" aria-hidden="true" />
+                  Login / Register
+                </Button>
+              )}
+
+              {/* Quick Role Switch */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#78716C]">Switch workspace role</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['customer', 'chef', 'admin'] as UserRole[]).map((role) => (
+                    <button
+                      key={role}
+                      type="button"
+                      onClick={() => handleRoleSwitch(role)}
+                      className={`min-h-[44px] rounded-xl text-xs font-semibold capitalize border transition-colors cursor-pointer ${
+                        userProfile?.role === role
+                          ? 'bg-[#D9531E] text-white border-[#D9531E]'
+                          : 'bg-[#FAF9F7] text-[#1C1917] border-[#E7E3DC]'
+                      }`}
+                    >
+                      {role}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Navigation Links */}
+              <div className="space-y-1 border-t border-[#E7E3DC] pt-4">
+                {[
+                  { id: 'home', label: 'Home' },
+                  { id: 'explore', label: 'Explore Meals' },
+                  { id: 'chefs', label: 'Home Chefs' },
+                  { id: 'subscriptions', label: 'Subscriptions' },
+                  { id: 'become-chef', label: 'Become a Chef' },
+                  { id: 'about', label: 'About BachelorBite' },
+                  { id: 'contact', label: 'Contact & Support' },
+                  { id: 'faqs', label: 'FAQs' },
+                ].map((link) => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={() => navigateTo(link.id)}
+                    className={`w-full min-h-[48px] px-3 rounded-xl text-left text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${
+                      currentPage === link.id
+                        ? 'bg-[#FDF3EE] text-[#D9531E] font-semibold'
+                        : 'text-[#1C1917] hover:bg-[#FAF9F7]'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };

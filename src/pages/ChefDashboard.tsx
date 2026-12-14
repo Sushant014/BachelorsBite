@@ -4,17 +4,17 @@
  */
 
 import React, { useState } from 'react';
-import { ChefHat, Plus, Utensils, Package, DollarSign, Trash2, Edit3, CheckCircle2 } from 'lucide-react';
+import { Plus, Utensils, Package, DollarSign, Trash2, CheckCircle2 } from 'lucide-react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useAuth } from '../context/AuthContext';
 import { Meal } from '../types';
+import { Button } from '../components/ui';
 
 export const ChefDashboard: React.FC = () => {
   const { userProfile } = useAuth();
   const { meals, addMeal, deleteMeal, orders, updateOrderStatus } = useMarketplace();
   const [activeTab, setActiveTab] = useState<'menu' | 'orders' | 'earnings' | 'add-meal'>('menu');
 
-  // Add meal form state
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState(120);
@@ -22,10 +22,10 @@ export const ChefDashboard: React.FC = () => {
   const [category, setCategory] = useState<Meal['category']>('Tiffin');
   const [dietaryType, setDietaryType] = useState<Meal['dietaryType']>('Veg');
   const [image, setImage] = useState('/src/assets/images/meal_deluxe_thali_1797278646462.jpg');
-  const [deliveryTime, setDeliveryTime] = useState('30-40 mins');
+  const [deliveryTime] = useState('30-40 mins');
   const [successMsg, setSuccessMsg] = useState('');
 
-  const chefMeals = meals.filter((m) => m.chefId === 'chef_1'); // Demo chef ID
+  const chefMeals = meals.filter((m) => m.chefId === 'chef_1');
   const chefOrders = orders.filter((o) => o.chefId === 'chef_1');
   const totalEarnings = chefOrders.reduce((sum, o) => sum + o.totalAmount, 0);
 
@@ -44,9 +44,9 @@ export const ChefDashboard: React.FC = () => {
       rating: 5.0,
       reviewsCount: 1,
       isAvailable: true,
-      deliveryTime
+      deliveryTime,
     });
-    setSuccessMsg('Meal added successfully to your kitchen menu!');
+    setSuccessMsg('Meal added to your kitchen menu!');
     setTitle('');
     setDescription('');
     setTimeout(() => {
@@ -56,99 +56,99 @@ export const ChefDashboard: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-stone-900 to-stone-800 text-white rounded-3xl p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2 text-center md:text-left">
-          <span className="bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">Home Chef Portal</span>
-          <h1 className="text-3xl font-black">{userProfile?.displayName || 'Aunty Sharma’s Kitchen'}</h1>
-          <p className="text-stone-400 text-sm">FSSAI Certified • Rating: 4.9/5 (320 Reviews)</p>
+    <div className="px-4 py-5 space-y-5">
+      {/* Header Banner */}
+      <div className="bg-[#1C1917] text-white rounded-2xl p-5 space-y-4">
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E87A48]">
+            Home Chef Portal
+          </p>
+          <h1 className="font-display text-2xl font-semibold leading-tight">
+            {userProfile?.displayName || 'Aunty Sharma’s Kitchen'}
+          </h1>
+          <p className="text-xs text-[#A8A29E]">FSSAI Certified · 4.9 ★ (320 reviews)</p>
         </div>
-        <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15 flex gap-6 text-center">
-          <div>
-            <p className="text-2xl font-black text-orange-400">₹{totalEarnings}</p>
-            <p className="text-xs text-stone-300 font-semibold">Total Earnings</p>
+
+        <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/10">
+          <div className="bg-white/5 rounded-xl p-3">
+            <p className="text-xl font-bold text-[#E87A48] tabular-nums">₹{totalEarnings}</p>
+            <p className="text-[11px] text-[#A8A29E]">Total Earnings</p>
           </div>
-          <div className="border-l border-white/20 pl-6">
-            <p className="text-2xl font-black text-orange-400">{chefOrders.length}</p>
-            <p className="text-xs text-stone-300 font-semibold">Total Orders</p>
+          <div className="bg-white/5 rounded-xl p-3">
+            <p className="text-xl font-bold text-[#E87A48] tabular-nums">{chefOrders.length}</p>
+            <p className="text-[11px] text-[#A8A29E]">Orders</p>
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-stone-200 pb-4 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('menu')}
-          className={`px-6 py-3 rounded-2xl text-sm font-extrabold transition flex items-center gap-2 shrink-0 ${
-            activeTab === 'menu' ? 'bg-orange-600 text-white shadow-md' : 'bg-white text-stone-700 hover:bg-stone-100'
-          }`}
-        >
-          <Utensils className="w-4 h-4" /> Menu Management ({chefMeals.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('add-meal')}
-          className={`px-6 py-3 rounded-2xl text-sm font-extrabold transition flex items-center gap-2 shrink-0 ${
-            activeTab === 'add-meal' ? 'bg-orange-600 text-white shadow-md' : 'bg-white text-stone-700 hover:bg-stone-100'
-          }`}
-        >
-          <Plus className="w-4 h-4" /> Add New Meal
-        </button>
-        <button
-          onClick={() => setActiveTab('orders')}
-          className={`px-6 py-3 rounded-2xl text-sm font-extrabold transition flex items-center gap-2 shrink-0 ${
-            activeTab === 'orders' ? 'bg-orange-600 text-white shadow-md' : 'bg-white text-stone-700 hover:bg-stone-100'
-          }`}
-        >
-          <Package className="w-4 h-4" /> Customer Orders ({chefOrders.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('earnings')}
-          className={`px-6 py-3 rounded-2xl text-sm font-extrabold transition flex items-center gap-2 shrink-0 ${
-            activeTab === 'earnings' ? 'bg-orange-600 text-white shadow-md' : 'bg-white text-stone-700 hover:bg-stone-100'
-          }`}
-        >
-          <DollarSign className="w-4 h-4" /> Earnings & Payouts
-        </button>
+      {/* Horizontal Swipeable Tabs */}
+      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
+        {[
+          { id: 'menu', label: `Menu (${chefMeals.length})`, Icon: Utensils },
+          { id: 'add-meal', label: 'Add Meal', Icon: Plus },
+          { id: 'orders', label: `Orders (${chefOrders.length})`, Icon: Package },
+          { id: 'earnings', label: 'Earnings', Icon: DollarSign },
+        ].map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setActiveTab(id as typeof activeTab)}
+            className={`min-h-[40px] px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              activeTab === id
+                ? 'bg-[#D9531E] text-white'
+                : 'bg-white border border-[#E7E3DC] text-[#57534E]'
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+            {label}
+          </button>
+        ))}
       </div>
 
-      {/* Tab: Menu Management */}
+      {/* Tab: Menu */}
       {activeTab === 'menu' && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-extrabold text-stone-900">Your Active Kitchen Menu</h2>
-            <button
-              onClick={() => setActiveTab('add-meal')}
-              className="bg-orange-600 hover:bg-orange-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 shadow-md transition"
-            >
-              <Plus className="w-4 h-4" /> Add Meal
-            </button>
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-semibold text-[#1C1917]">Kitchen Menu</h2>
+            <Button size="sm" className="rounded-xl" onClick={() => setActiveTab('add-meal')}>
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              Add Meal
+            </Button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="space-y-3">
             {chefMeals.map((meal) => (
-              <div key={meal.mealId} className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
-                <div className="aspect-video relative overflow-hidden">
-                  <img src={meal.image} alt={meal.title} className="w-full h-full object-cover" />
-                  <span className="absolute top-4 left-4 bg-white/90 px-3 py-1 rounded-full text-xs font-bold">
-                    {meal.dietaryType}
-                  </span>
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div>
-                    <h3 className="font-extrabold text-lg text-stone-900">{meal.title}</h3>
-                    <p className="text-xs text-stone-500 mt-1 line-clamp-2">{meal.description}</p>
-                    <p className="text-xl font-black text-stone-900 mt-3">₹{meal.price}</p>
-                  </div>
-                  <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-                    <span className="text-xs font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full">Available</span>
+              <div
+                key={meal.mealId}
+                className="bg-white rounded-2xl border border-[#E7E3DC] p-3.5 flex gap-3 items-start"
+              >
+                <img
+                  src={meal.image}
+                  alt={meal.title}
+                  className="w-20 h-20 rounded-xl object-cover shrink-0 border border-[#E7E3DC]"
+                />
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-display text-base font-semibold text-[#1C1917] leading-tight truncate">
+                      {meal.title}
+                    </h3>
                     <button
+                      type="button"
                       onClick={() => deleteMeal(meal.mealId)}
-                      className="p-2 text-stone-400 hover:text-red-600 transition"
-                      title="Remove Meal"
+                      aria-label={`Remove ${meal.title}`}
+                      className="w-9 h-9 -mt-1 -mr-1 rounded-lg text-[#78716C] hover:text-[#B91C1C] inline-flex items-center justify-center shrink-0 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
+                  </div>
+                  <p className="text-xs text-[#57534E] line-clamp-2">{meal.description}</p>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-sm font-bold text-[#1C1917] tabular-nums">
+                      ₹{meal.price}
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#1F6E43]">
+                      {meal.isAvailable ? 'Available' : 'Unavailable'} · {meal.dietaryType}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -159,81 +159,93 @@ export const ChefDashboard: React.FC = () => {
 
       {/* Tab: Add Meal */}
       {activeTab === 'add-meal' && (
-        <div className="max-w-2xl bg-white p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6">
-          <h2 className="text-xl font-extrabold text-stone-900">Add New Dish to Menu</h2>
+        <div className="bg-white p-4 rounded-2xl border border-[#E7E3DC] space-y-4">
+          <h2 className="font-display text-lg font-semibold text-[#1C1917]">Add New Dish</h2>
           {successMsg && (
-            <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-2xl font-bold text-sm flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
+            <div className="bg-[#EBF5EE] border border-[#C6E5CF] text-[#1F6E43] p-3 rounded-xl font-semibold text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               {successMsg}
             </div>
           )}
-          <form onSubmit={handleAddMealSubmit} className="space-y-4">
+          <form onSubmit={handleAddMealSubmit} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Meal Title</label>
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Meal Title
+              </label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Shahi Paneer Thali"
-                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm focus:bg-white focus:border-[#D9531E]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Description & Ingredients</label>
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Description & Ingredients
+              </label>
               <textarea
                 rows={3}
                 required
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="e.g. 4 Phulkas, Shahi Paneer, Jeera Rice, Salad..."
-                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                placeholder="4 Phulkas, Shahi Paneer, Jeera Rice, Salad..."
+                className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm focus:bg-white focus:border-[#D9531E]"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Price (₹)</label>
+                <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                  Price (₹)
+                </label>
                 <input
                   type="number"
                   required
                   value={price}
                   onChange={(e) => setPrice(Number(e.target.value))}
-                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                  className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Original Price (₹)</label>
+                <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                  Original (₹)
+                </label>
                 <input
                   type="number"
                   required
                   value={originalPrice}
                   onChange={(e) => setOriginalPrice(Number(e.target.value))}
-                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                  className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm tabular-nums"
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Category</label>
+                <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                  Category
+                </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as Meal['category'])}
-                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                  className="w-full min-h-[44px] px-3 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-xs font-semibold"
                 >
                   <option value="Tiffin">Tiffin</option>
                   <option value="Thali">Thali</option>
                   <option value="Breakfast">Breakfast</option>
                   <option value="Healthy">Healthy</option>
                   <option value="Snacks">Snacks</option>
-                  <option value="Sweets">Sweets</option>
+                  <option value="Desserts">Desserts</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Dietary Type</label>
+                <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                  Dietary
+                </label>
                 <select
                   value={dietaryType}
                   onChange={(e) => setDietaryType(e.target.value as Meal['dietaryType'])}
-                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                  className="w-full min-h-[44px] px-3 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-xs font-semibold"
                 >
                   <option value="Veg">Veg</option>
                   <option value="Non-Veg">Non-Veg</option>
@@ -243,64 +255,66 @@ export const ChefDashboard: React.FC = () => {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-stone-600 mb-1">Food Image URL</label>
+              <label className="block text-[11px] font-semibold uppercase text-[#57534E] mb-1">
+                Food Image Path / URL
+              </label>
               <input
-                type="url"
+                type="text"
                 required
                 value={image}
                 onChange={(e) => setImage(e.target.value)}
-                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-xs"
               />
             </div>
-            <button
-              type="submit"
-              className="w-full bg-orange-600 hover:bg-orange-700 text-white py-4 rounded-2xl font-extrabold text-sm shadow-lg shadow-orange-600/25 transition"
-            >
+            <Button type="submit" fullWidth className="min-h-[46px] rounded-xl">
               Publish Meal to Menu
-            </button>
+            </Button>
           </form>
         </div>
       )}
 
       {/* Tab: Orders */}
       {activeTab === 'orders' && (
-        <div className="space-y-6">
-          <h2 className="text-xl font-extrabold text-stone-900">Incoming Customer Orders</h2>
+        <div className="space-y-3.5">
+          <h2 className="font-display text-lg font-semibold text-[#1C1917]">Incoming Orders</h2>
           {chefOrders.length === 0 ? (
-            <div className="bg-white p-12 rounded-3xl border border-stone-200 text-center space-y-3">
-              <p className="text-4xl">📭</p>
-              <p className="font-bold text-stone-800">No orders received yet</p>
+            <div className="bg-white p-8 rounded-2xl border border-[#E7E3DC] text-center text-xs text-[#78716C]">
+              No orders received yet.
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {chefOrders.map((order) => (
-                <div key={order.orderId} className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-4">
+                <div
+                  key={order.orderId}
+                  className="bg-white p-4 rounded-2xl border border-[#E7E3DC] space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="flex items-center gap-3">
-                        <h3 className="font-extrabold text-stone-900">{order.orderId}</h3>
-                        <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-orange-100 text-orange-800">
-                          {order.status}
-                        </span>
-                      </div>
-                      <p className="text-xs text-stone-500 mt-0.5">Customer: {order.customerName} • Phone: {order.phone}</p>
-                      <p className="text-xs text-stone-600 mt-1">📍 Address: {order.deliveryAddress}</p>
+                      <h3 className="text-sm font-bold text-[#1C1917]">{order.orderId}</h3>
+                      <p className="text-xs text-[#57534E] mt-0.5">
+                        {order.customerName} · {order.phone}
+                      </p>
+                      <p className="text-[11px] text-[#78716C] mt-0.5">{order.deliveryAddress}</p>
                     </div>
+                    <span className="text-base font-bold text-[#1C1917] tabular-nums shrink-0">
+                      ₹{order.totalAmount}
+                    </span>
+                  </div>
 
-                    <div className="flex items-center gap-3">
-                      <select
-                        value={order.status}
-                        onChange={(e) => updateOrderStatus(order.orderId, e.target.value as any)}
-                        className="px-4 py-2 bg-stone-100 border border-stone-200 rounded-xl text-xs font-bold text-stone-800 focus:outline-none"
-                      >
-                        <option value="Placed">Placed</option>
-                        <option value="Preparing">Preparing</option>
-                        <option value="Out for Delivery">Out for Delivery</option>
-                        <option value="Delivered">Delivered</option>
-                        <option value="Cancelled">Cancelled</option>
-                      </select>
-                      <p className="text-lg font-black text-stone-900">₹{order.totalAmount}</p>
-                    </div>
+                  <div className="pt-2.5 border-t border-[#E7E3DC] flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-[#D9531E]">{order.status}</span>
+                    <select
+                      value={order.status}
+                      onChange={(e) => updateOrderStatus(order.orderId, e.target.value as any)}
+                      aria-label={`Update status for ${order.orderId}`}
+                      className="min-h-[40px] px-3 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-xs font-semibold text-[#1C1917]"
+                    >
+                      <option value="Placed">Placed</option>
+                      <option value="Preparing">Preparing</option>
+                      <option value="Out for Delivery">Out for Delivery</option>
+                      <option value="Delivered">Delivered</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
                   </div>
                 </div>
               ))}
@@ -311,17 +325,21 @@ export const ChefDashboard: React.FC = () => {
 
       {/* Tab: Earnings */}
       {activeTab === 'earnings' && (
-        <div className="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6 max-w-2xl">
-          <h2 className="text-xl font-extrabold text-stone-900">Earnings & Payout Analytics</h2>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-orange-50 p-6 rounded-2xl border border-orange-100">
-              <p className="text-xs font-extrabold uppercase text-orange-700">Total Revenue</p>
-              <p className="text-3xl font-black text-stone-900 mt-1">₹{totalEarnings}</p>
+        <div className="bg-white p-4 rounded-2xl border border-[#E7E3DC] space-y-4">
+          <h2 className="font-display text-lg font-semibold text-[#1C1917]">Earnings & Payouts</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-[#FDF3EE] p-4 rounded-xl border border-[#F3D2C1]">
+              <p className="text-[11px] font-semibold uppercase text-[#D9531E]">Revenue</p>
+              <p className="text-2xl font-bold text-[#1C1917] mt-1 tabular-nums">
+                ₹{totalEarnings}
+              </p>
             </div>
-            <div className="bg-green-50 p-6 rounded-2xl border border-green-100">
-              <p className="text-xs font-extrabold uppercase text-green-700">Next Payout</p>
-              <p className="text-3xl font-black text-stone-900 mt-1">₹{Math.round(totalEarnings * 0.9)}</p>
-              <p className="text-[11px] text-stone-500 mt-1">After 10% platform fee</p>
+            <div className="bg-[#EBF5EE] p-4 rounded-xl border border-[#C6E5CF]">
+              <p className="text-[11px] font-semibold uppercase text-[#1F6E43]">Next Payout</p>
+              <p className="text-2xl font-bold text-[#1C1917] mt-1 tabular-nums">
+                ₹{Math.round(totalEarnings * 0.9)}
+              </p>
+              <p className="text-[10px] text-[#57534E] mt-0.5">After 10% platform fee</p>
             </div>
           </div>
         </div>

@@ -7,8 +7,22 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Meal, ChefProfile, CartItem, Order, Subscription, Complaint } from '../types';
 import { SAMPLE_MEALS } from '../data/sampleMeals';
 import { fetchMealsCatalog } from '../services/mealsService';
+import {
+  fetchUserSubscriptions,
+  saveSubscriptionToFirestore,
+  updateSubscriptionStatusInFirestore,
+} from '../services/subscriptionsService';
+import { useAuth } from './AuthContext';
 
 const CART_STORAGE_KEY = 'bachelorbite_cart_v1';
+const SUBS_STORAGE_KEY = 'bachelorbite_subscriptions_v1';
+
+export interface CreateSubscriptionOptions {
+  deliveryTime?: string;
+  startDate?: string;
+  price?: number;
+  mealId?: string;
+}
 
 interface MarketplaceContextType {
   meals: Meal[];
@@ -42,8 +56,10 @@ interface MarketplaceContextType {
   createSubscription: (
     mealTitle: string,
     chefName: string,
-    planType: 'Daily (1 Day)' | 'Weekly (6 Days)' | 'Monthly (26 Days)'
-  ) => void;
+    planType: 'Daily (1 Day)' | 'Weekly (6 Days)' | 'Monthly (26 Days)',
+    options?: CreateSubscriptionOptions
+  ) => Subscription;
+  updateSubscriptionStatus: (subId: string, status: Subscription['status']) => void;
   addMeal: (meal: Omit<Meal, 'mealId' | 'createdAt'>) => void;
   updateMeal: (mealId: string, updates: Partial<Meal>) => void;
   deleteMeal: (mealId: string) => void;
@@ -107,6 +123,24 @@ const initialChefs: ChefProfile[] = [
   },
 ];
 
+const DEFAULT_SAMPLE_SUBSCRIPTIONS: Subscription[] = [
+  {
+    subId: 'SUB-5541',
+    customerId: 'demo_customer_123',
+    customerName: 'Rahul Sharma',
+    mealId: 'meal_1',
+    mealTitle: 'Deluxe Homestyle Thali',
+    chefName: 'Aunty Sharma',
+    planType: 'Monthly (26 Days)',
+    price: 2985,
+    status: 'Active',
+    startDate: '2026-12-01',
+    endDate: '2026-12-27',
+    deliveryTime: 'Lunch (12:30 PM)',
+    createdAt: '2026-12-01T08:00:00.000Z',
+  },
+];
+
 function loadSavedCart(): CartItem[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -128,9 +162,30 @@ function loadSavedCart(): CartItem[] {
   }
 }
 
+function loadSavedSubscriptions(): Subscription[] {
+  if (typeof window === 'undefined') return DEFAULT_SAMPLE_SUBSCRIPTIONS;
+  try {
+    const raw = window.localStorage.getItem(SUBS_STORAGE_KEY);
+    if (!raw) return DEFAULT_SAMPLE_SUBSCRIPTIONS;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return DEFAULT_SAMPLE_SUBSCRIPTIONS;
+    return parsed.filter(
+      (item): item is Subscription =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof item.subId === 'string' &&
+        typeof item.mealTitle === 'string'
+    );
+  } catch {
+    return DEFAULT_SAMPLE_SUBSCRIPTIONS;
+  }
+}
+
 const MarketplaceContext = createContext<MarketplaceContextType | undefined>(undefined);
 
 export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { firebaseUser, userProfile } = useAuth();
+
   const [meals, setMeals] = useState<Meal[]>(SAMPLE_MEALS);
   const [mealsSource, setMealsSource] = useState<'sample' | 'firestore'>('sample');
   const [mealsLoading, setMealsLoading] = useState<boolean>(true);
@@ -153,20 +208,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       createdAt: new Date().toISOString(),
     },
   ]);
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>([
-    {
-      subId: 'SUB-5541',
-      customerId: 'demo_customer_123',
-      customerName: 'Rahul Sharma',
-      mealTitle: 'Deluxe Homestyle Thali (Monthly Tiffin)',
-      chefName: 'Aunty Sharma',
-      planType: 'Monthly (26 Days)',
-      status: 'Active',
-      startDate: '2026-12-01',
-      endDate: '2026-12-27',
-      deliveryTime: 'Lunch (1:00 PM)',
-    },
-  ]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>(loadSavedSubscriptions);
   const [complaints, setComplaints] = useState<Complaint[]>([
     {
       complaintId: 'CMP-101',
@@ -174,7 +216,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       userName: 'Rahul Sharma',
       userRole: 'customer',
       subject: 'Delivery delayed by 15 mins',
-      message: 'The delivery partner needed clearer gate instructions. Please update landmark details.',
+      message:
+        'The delivery partner needed clearer gate instructions. Please update landmark details.',
       status: 'Open',
       createdAt: new Date().toISOString(),
     },
@@ -194,6 +237,30 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, []);
 
+  // Hydrate authenticated user's subscriptions from Firestore
+  useEffect(() => {
+    const uid = firebaseUser?.uid;
+    if (!uid) return;
+
+    let active = true;
+    fetchUserSubscriptions(uid)
+      .then((remoteSubs) => {
+        if (!active || remoteSubs.length === 0) return;
+        setSubscriptions((prev) => {
+          const remoteIds = new Set(remoteSubs.map((s) => s.subId));
+          const remaining = prev.filter((s) => !remoteIds.has(s.subId));
+          return [...remoteSubs, ...remaining];
+        });
+      })
+      .catch((error) => {
+        console.warn('Could not load remote subscriptions, using local records:', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [firebaseUser?.uid]);
+
   // Persist cart to localStorage across navigation and page refreshes
   useEffect(() => {
     try {
@@ -202,6 +269,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // Ignore storage quota errors in restricted environments
     }
   }, [cart]);
+
+  // Persist subscriptions to localStorage across refreshes
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SUBS_STORAGE_KEY, JSON.stringify(subscriptions));
+    } catch {
+      // Ignore storage quota errors in restricted environments
+    }
+  }, [subscriptions]);
 
   const cartSubtotal = cart.reduce((sum, item) => sum + item.meal.price * item.quantity, 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -218,11 +294,14 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const safeQty = Math.max(1, Math.min(20, Math.floor(quantity)));
     setCart((prev) => {
       const existing = prev.find(
-        (item) => item.meal.mealId === meal.mealId && (item.subscriptionType || 'One-Time') === subscriptionType
+        (item) =>
+          item.meal.mealId === meal.mealId &&
+          (item.subscriptionType || 'One-Time') === subscriptionType
       );
       if (existing) {
         return prev.map((item) =>
-          item.meal.mealId === meal.mealId && (item.subscriptionType || 'One-Time') === subscriptionType
+          item.meal.mealId === meal.mealId &&
+          (item.subscriptionType || 'One-Time') === subscriptionType
             ? { ...item, meal, quantity: item.quantity + safeQty }
             : item
         );
@@ -256,7 +335,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setCart((prev) =>
       prev.map((item) => {
         const matchesId = item.meal.mealId === mealId;
-        const matchesType = !subscriptionType || (item.subscriptionType || 'One-Time') === subscriptionType;
+        const matchesType =
+          !subscriptionType || (item.subscriptionType || 'One-Time') === subscriptionType;
         return matchesId && matchesType ? { ...item, quantity } : item;
       })
     );
@@ -270,11 +350,14 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     deliverySlot: string;
     paymentMethod: string;
   }) => {
+    const activeUid = firebaseUser?.uid || userProfile?.uid || 'demo_customer_123';
+    const activeName =
+      userProfile?.displayName || firebaseUser?.displayName || 'Rahul Sharma';
     const totalAmount = cart.reduce((sum, item) => sum + item.meal.price * item.quantity, 0);
     const newOrder: Order = {
       orderId: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
-      customerId: 'demo_customer_123',
-      customerName: 'Rahul Sharma',
+      customerId: activeUid,
+      customerName: activeName,
       chefId: cart[0]?.meal.chefId || 'chef_1',
       chefName: cart[0]?.meal.chefName || 'Aunty Sharma',
       items: [...cart],
@@ -294,22 +377,55 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const createSubscription = (
     mealTitle: string,
     chefName: string,
-    planType: 'Daily (1 Day)' | 'Weekly (6 Days)' | 'Monthly (26 Days)'
-  ) => {
-    const durationDays = planType.includes('Daily') ? 1 : planType.includes('Weekly') ? 7 : 30;
+    planType: 'Daily (1 Day)' | 'Weekly (6 Days)' | 'Monthly (26 Days)',
+    options?: CreateSubscriptionOptions
+  ): Subscription => {
+    const activeUid = firebaseUser?.uid || userProfile?.uid || 'demo_customer_123';
+    const activeName =
+      userProfile?.displayName || firebaseUser?.displayName || 'Rahul Sharma';
+    const durationDays = planType.includes('Daily') ? 1 : planType.includes('Weekly') ? 6 : 26;
+
+    const startBase = options?.startDate ? new Date(`${options.startDate}T00:00:00`) : new Date();
+    const validStart = Number.isNaN(startBase.getTime()) ? new Date() : startBase;
+    const endDateObj = new Date(validStart.getTime() + durationDays * 24 * 60 * 60 * 1000);
+
     const newSub: Subscription = {
-      subId: `SUB-${Math.floor(1000 + Math.random() * 9000)}`,
-      customerId: 'demo_customer_123',
-      customerName: 'Rahul Sharma',
+      subId: `SUB-${Date.now().toString().slice(-6)}`,
+      customerId: activeUid,
+      customerName: activeName,
+      mealId: options?.mealId,
       mealTitle,
       chefName,
       planType,
+      price: options?.price,
       status: 'Active',
-      startDate: new Date().toISOString().split('T')[0],
-      endDate: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-      deliveryTime: 'Lunch (12:30 PM)',
+      startDate: validStart.toISOString().split('T')[0],
+      endDate: endDateObj.toISOString().split('T')[0],
+      deliveryTime: options?.deliveryTime || 'Lunch (12:30 PM)',
+      createdAt: new Date().toISOString(),
     };
+
     setSubscriptions((prev) => [newSub, ...prev]);
+
+    if (firebaseUser) {
+      saveSubscriptionToFirestore(newSub).catch((error) => {
+        console.warn('Firestore subscription sync failed (kept locally):', error);
+      });
+    }
+
+    return newSub;
+  };
+
+  const updateSubscriptionStatus = (subId: string, status: Subscription['status']) => {
+    setSubscriptions((prev) =>
+      prev.map((sub) => (sub.subId === subId ? { ...sub, status } : sub))
+    );
+
+    if (firebaseUser) {
+      updateSubscriptionStatusInFirestore(subId, status).catch((error) => {
+        console.warn('Firestore subscription status update failed:', error);
+      });
+    }
   };
 
   const addMeal = (mealData: Omit<Meal, 'mealId' | 'createdAt'>) => {
@@ -361,7 +477,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   const approveChef = (chefId: string) => {
-    setChefs((prev) => prev.map((ch) => (ch.chefId === chefId ? { ...ch, isApproved: true } : ch)));
+    setChefs((prev) =>
+      prev.map((ch) => (ch.chefId === chefId ? { ...ch, isApproved: true } : ch))
+    );
   };
 
   return (
@@ -383,6 +501,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         clearCart,
         placeOrder,
         createSubscription,
+        updateSubscriptionStatus,
         addMeal,
         updateMeal,
         deleteMeal,

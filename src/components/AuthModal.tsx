@@ -4,9 +4,10 @@
  */
 
 import React, { useState } from 'react';
-import { X, UtensilsCrossed, Shield, ChefHat, User as UserIcon, Sparkles } from 'lucide-react';
+import { ChefHat, Shield, User as UserIcon, UtensilsCrossed, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
+import { Button } from './ui';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -38,86 +39,90 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-        <button 
-          onClick={onClose}
-          className="absolute top-6 right-6 p-2 rounded-xl text-stone-400 hover:bg-stone-100 transition"
-        >
-          <X className="w-5 h-5" />
-        </button>
+    <div
+      className="fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-xs flex items-end justify-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Login or register"
+    >
+      <div className="w-full max-w-[430px] bg-white rounded-t-3xl p-5 pb-8 shadow-2xl space-y-5">
+        <div className="w-10 h-1.5 bg-[#D6D0C6] rounded-full mx-auto -mt-1" />
 
-        <div className="text-center space-y-3 mb-8">
-          <div className="w-16 h-16 bg-gradient-to-tr from-orange-500 to-amber-500 rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg shadow-orange-500/25">
-            <UtensilsCrossed className="w-8 h-8" />
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-[#D9531E] text-white flex items-center justify-center shrink-0">
+              <UtensilsCrossed className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="font-display text-xl font-semibold text-[#1C1917]">
+                Welcome to BachelorBite
+              </h2>
+              <p className="text-xs text-[#78716C]">Ghar Jaisa Khana, Har Din.</p>
+            </div>
           </div>
-          <h3 className="text-2xl font-extrabold text-stone-900">Welcome to BachelorBite</h3>
-          <p className="text-sm text-stone-500">"Ghar Jaisa Khana, Har Din." Choose your role & sign in</p>
-        </div>
-
-        {/* Role Selector Tabs */}
-        <div className="grid grid-cols-3 gap-2 p-1.5 bg-stone-100 rounded-2xl mb-6">
           <button
-            onClick={() => setSelectedRole('customer')}
-            className={`py-2 rounded-xl text-xs font-extrabold transition flex flex-col items-center gap-1 ${
-              selectedRole === 'customer' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-600 hover:text-stone-900'
-            }`}
+            type="button"
+            onClick={onClose}
+            aria-label="Close sign in"
+            className="min-h-[44px] min-w-[44px] -mt-1 -mr-1 inline-flex items-center justify-center rounded-xl text-[#57534E] cursor-pointer"
           >
-            <UserIcon className="w-4 h-4" />
-            Customer
-          </button>
-          <button
-            onClick={() => setSelectedRole('chef')}
-            className={`py-2 rounded-xl text-xs font-extrabold transition flex flex-col items-center gap-1 ${
-              selectedRole === 'chef' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <ChefHat className="w-4 h-4" />
-            Home Chef
-          </button>
-          <button
-            onClick={() => setSelectedRole('admin')}
-            className={`py-2 rounded-xl text-xs font-extrabold transition flex flex-col items-center gap-1 ${
-              selectedRole === 'admin' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <Shield className="w-4 h-4" />
-            Admin
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="space-y-4">
+        {/* Role Selector */}
+        <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F3F0EB] rounded-xl border border-[#E7E3DC]">
+          {(
+            [
+              { id: 'customer', label: 'Customer', Icon: UserIcon },
+              { id: 'chef', label: 'Home Chef', Icon: ChefHat },
+              { id: 'admin', label: 'Admin', Icon: Shield },
+            ] as const
+          ).map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSelectedRole(id)}
+              className={`min-h-[48px] py-2 rounded-lg text-xs font-semibold transition-colors flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                selectedRole === id
+                  ? 'bg-white text-[#D9531E] shadow-xs'
+                  : 'text-[#57534E]'
+              }`}
+            >
+              <Icon className="w-4 h-4" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-3">
           <button
+            type="button"
             onClick={handleGoogleAuth}
             disabled={loading}
-            className="w-full py-3.5 px-4 bg-white border-2 border-stone-200 hover:border-orange-500 rounded-2xl font-bold text-stone-700 flex items-center justify-center gap-3 transition shadow-sm"
+            className="w-full min-h-[48px] px-4 bg-white border border-[#D6D0C6] hover:border-[#1C1917] rounded-xl font-semibold text-sm text-[#1C1917] flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-50"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.19v3.15C3.17 21.36 7.22 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.19C.43 8.1 0 9.8 0 12s.43 3.9 1.19 5.42l4.09-3.15z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.17 2.64 1.19 6.58l4.09 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+            <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.19v3.15C3.17 21.36 7.22 24 12 24z" />
+              <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.19C.43 8.1 0 9.8 0 12s.43 3.9 1.19 5.42l4.09-3.15z" />
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.17 2.64 1.19 6.58l4.09 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
             </svg>
-            Continue with Google ({selectedRole})
+            Continue with Google
           </button>
 
-          <div className="relative flex py-2 items-center">
-            <div className="flex-grow border-t border-stone-200"></div>
-            <span className="flex-shrink mx-4 text-xs text-stone-400 uppercase font-semibold">Or Instant Demo Login</span>
-            <div className="flex-grow border-t border-stone-200"></div>
-          </div>
-
-          <button
+          <Button
+            size="lg"
+            fullWidth
+            className="rounded-xl"
             onClick={() => handleDemoLogin(selectedRole)}
-            className="w-full py-3.5 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-bold text-sm shadow-lg shadow-orange-600/25 transition flex items-center justify-center gap-2"
           >
-            <Sparkles className="w-4 h-4" />
-            Instant Demo Access as {selectedRole.toUpperCase()}
-          </button>
+            Quick Demo Access ({selectedRole})
+          </Button>
         </div>
 
-        <p className="text-center text-xs text-stone-400 mt-6">
-          By signing in, you agree to BachelorBite's Terms of Service and Privacy Policy.
+        <p className="text-center text-[11px] text-[#78716C]">
+          By continuing, you agree to BachelorBite’s Terms & Privacy Policy.
         </p>
       </div>
     </div>

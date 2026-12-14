@@ -89,13 +89,16 @@ export interface Subscription {
   subId: string;
   customerId: string;
   customerName: string;
+  mealId?: string;
   mealTitle: string;
   chefName: string;
   planType: 'Daily (1 Day)' | 'Weekly (6 Days)' | 'Monthly (26 Days)';
+  price?: number;
   status: 'Active' | 'Paused' | 'Cancelled';
   startDate: string;
   endDate: string;
   deliveryTime: string;
+  createdAt?: string;
 }
 
 export interface Complaint {

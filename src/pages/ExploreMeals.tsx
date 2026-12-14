@@ -68,7 +68,7 @@ export const ExploreMeals: React.FC<ExploreMealsProps> = ({
   const [minRating, setMinRating] = useState<number>(0);
   const [availabilityFilter, setAvailabilityFilter] = useState<'All' | 'Available' | 'Unavailable'>('All');
   const [sortBy, setSortBy] = useState<'popularity' | 'price-asc' | 'price-desc' | 'rating'>('popularity');
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   useEffect(() => {
     setSearchQuery(initialSearchQuery);
@@ -85,7 +85,6 @@ export const ExploreMeals: React.FC<ExploreMealsProps> = ({
 
     return meals
       .filter((meal) => {
-        // Category filter
         if (selectedCategory === 'North Indian' && meal.cuisine !== 'North Indian') return false;
         if (selectedCategory === 'South Indian' && meal.cuisine !== 'South Indian') return false;
         if (selectedCategory === 'Daily Thali' && meal.category !== 'Thali') return false;
@@ -100,7 +99,6 @@ export const ExploreMeals: React.FC<ExploreMealsProps> = ({
           return false;
         }
 
-        // Dynamic search across meal name, chef name, category, cuisine, ingredients
         if (query) {
           const matchesTitle = meal.title.toLowerCase().includes(query);
           const matchesChef = meal.chefName.toLowerCase().includes(query);
@@ -122,18 +120,14 @@ export const ExploreMeals: React.FC<ExploreMealsProps> = ({
           }
         }
 
-        // Min & Max price
         if (parsedMin !== null && !Number.isNaN(parsedMin) && meal.price < parsedMin) return false;
         if (parsedMax !== null && !Number.isNaN(parsedMax) && meal.price > parsedMax) return false;
 
-        // Veg / Non-Veg filter
         if (dietFilter === 'Veg' && meal.dietaryType === 'Non-Veg') return false;
         if (dietFilter === 'Non-Veg' && meal.dietaryType !== 'Non-Veg') return false;
 
-        // Rating filter
         if (minRating > 0 && meal.rating < minRating) return false;
 
-        // Availability filter
         if (availabilityFilter === 'Available' && !meal.isAvailable) return false;
         if (availabilityFilter === 'Unavailable' && meal.isAvailable) return false;
 
@@ -157,15 +151,17 @@ export const ExploreMeals: React.FC<ExploreMealsProps> = ({
     sortBy,
   ]);
 
-  const activeFilterCount = [
-    selectedCategory !== 'All Meals',
-    Boolean(searchQuery.trim()),
+  const sheetFilterCount = [
     minPrice.trim() !== '',
     maxPrice.trim() !== '',
     dietFilter !== 'All',
     minRating > 0,
     availabilityFilter !== 'All',
+    sortBy !== 'popularity',
   ].filter(Boolean).length;
+
+  const totalActiveFilters =
+    sheetFilterCount + (selectedCategory !== 'All Meals' ? 1 : 0) + (searchQuery.trim() ? 1 : 0);
 
   const clearAllFilters = () => {
     setSearchQuery('');
@@ -179,293 +175,177 @@ export const ExploreMeals: React.FC<ExploreMealsProps> = ({
   };
 
   return (
-    <div className="bg-[#FAF9F7] min-h-[70vh]">
-      {/* Page Header & Breadcrumb */}
-      <section className="border-b border-[#E7E3DC] bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-4">
-          <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-xs text-[#78716C]">
-            <button
-              type="button"
-              onClick={onNavigateHome}
-              className="hover:text-[#D9531E] transition-colors cursor-pointer"
-            >
-              Home
-            </button>
-            <ChevronRight className="w-3.5 h-3.5 text-[#D6D0C6]" aria-hidden="true" />
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('All Meals')}
-              className={`transition-colors cursor-pointer ${
-                selectedCategory === 'All Meals'
-                  ? 'text-[#1C1917] font-semibold'
-                  : 'hover:text-[#D9531E]'
-              }`}
-            >
-              Explore Meals
-            </button>
-            {selectedCategory !== 'All Meals' && (
-              <>
-                <ChevronRight className="w-3.5 h-3.5 text-[#D6D0C6]" aria-hidden="true" />
-                <span className="text-[#1C1917] font-semibold">{selectedCategory}</span>
-              </>
-            )}
-          </nav>
-
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-1.5 max-w-2xl">
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1C1917] tracking-tight">
-                Explore Homemade Meals
-              </h1>
-              <p className="text-sm sm:text-[15px] text-[#57534E] leading-relaxed">
-                Discover fresh, delicious meals prepared by local home chefs.
-              </p>
-              <p className="text-xs text-[#78716C] pt-0.5">
-                {mealsSource === 'firestore'
-                  ? 'Live Firestore catalog'
-                  : 'Sample development catalog · Structured for Cloud Firestore'}
-              </p>
-            </div>
-
-            {/* Dynamic Search Input */}
-            <div className="w-full lg:w-[400px]">
-              <label htmlFor="explore-meal-search" className="sr-only">
-                Search meals by name, chef name, or category
-              </label>
-              <div className="relative">
-                <Search
-                  className="w-4 h-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  id="explore-meal-search"
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by meal name, chef, or category..."
-                  className="w-full min-h-[46px] pl-10 pr-10 py-2.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-lg text-sm text-[#1C1917] placeholder:text-[#78716C] focus:bg-white focus:border-[#D9531E] transition-colors"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Clear search query"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#78716C] hover:text-[#1C1917] cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* 8 Category Filter Tabs */}
-          <div
-            role="tablist"
-            aria-label="Meal categories"
-            className="flex items-center gap-2 overflow-x-auto pt-2 pb-1"
+    <div className="bg-[#FAF9F7] min-h-[75dvh]">
+      {/* Mobile Page Header, Search & Category Strip */}
+      <section className="border-b border-[#E7E3DC] bg-white px-4 pt-4 pb-3 space-y-3.5">
+        {/* Compact Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1 text-[11px] text-[#78716C]">
+          <button
+            type="button"
+            onClick={onNavigateHome}
+            className="hover:text-[#D9531E] cursor-pointer"
           >
-            {CATEGORY_TABS.map((tab) => {
-              const isActive = selectedCategory === tab;
-              return (
-                <button
-                  key={tab}
-                  role="tab"
-                  type="button"
-                  aria-selected={isActive}
-                  onClick={() => setSelectedCategory(tab)}
-                  className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[#D9531E] text-white'
-                      : 'bg-[#FAF9F7] text-[#57534E] border border-[#E7E3DC] hover:border-[#D6D0C6] hover:text-[#1C1917]'
-                  }`}
-                >
-                  {tab}
-                </button>
-              );
-            })}
-          </div>
+            Home
+          </button>
+          <ChevronRight className="w-3 h-3 text-[#D6D0C6]" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('All Meals')}
+            className={`cursor-pointer ${
+              selectedCategory === 'All Meals' ? 'text-[#1C1917] font-semibold' : 'hover:text-[#D9531E]'
+            }`}
+          >
+            Explore Meals
+          </button>
+          {selectedCategory !== 'All Meals' && (
+            <>
+              <ChevronRight className="w-3 h-3 text-[#D6D0C6]" aria-hidden="true" />
+              <span className="text-[#1C1917] font-semibold">{selectedCategory}</span>
+            </>
+          )}
+        </nav>
+
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl font-semibold text-[#1C1917] tracking-tight">
+            Explore Homemade Meals
+          </h1>
+          <p className="text-xs text-[#57534E] leading-relaxed">
+            Discover fresh, delicious meals prepared by local home chefs.
+          </p>
+          <p className="text-[11px] text-[#78716C]">
+            {mealsSource === 'firestore'
+              ? 'Live Firestore catalog'
+              : 'Sample development catalog · Firestore-ready'}
+          </p>
+        </div>
+
+        {/* Dynamic Search Bar */}
+        <div className="relative">
+          <label htmlFor="explore-meal-search" className="sr-only">
+            Search meals by name, chef name, or category
+          </label>
+          <Search
+            className="w-4 h-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            id="explore-meal-search"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search dish, chef, or category..."
+            className="w-full min-h-[44px] pl-10 pr-10 py-2 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm text-[#1C1917] placeholder:text-[#78716C] focus:bg-white focus:border-[#D9531E] transition-colors"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 inline-flex items-center justify-center text-[#78716C] hover:text-[#1C1917] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Horizontal Swipeable 8 Category Filter Tabs */}
+        <div
+          role="tablist"
+          aria-label="Meal categories"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1"
+        >
+          {CATEGORY_TABS.map((tab) => {
+            const isActive = selectedCategory === tab;
+            return (
+              <button
+                key={tab}
+                role="tab"
+                type="button"
+                aria-selected={isActive}
+                onClick={() => setSelectedCategory(tab)}
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[#D9531E] text-white'
+                    : 'bg-[#FAF9F7] text-[#57534E] border border-[#E7E3DC] hover:border-[#D6D0C6]'
+                }`}
+              >
+                {tab}
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {/* Main Content: Advanced Filters + Results Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
-        {/* Mobile Filter Toggle + Sort Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      {/* Filter Bar + Results List */}
+      <section className="px-4 py-4 space-y-4">
+        {/* Compact Action Row */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             <button
               type="button"
-              onClick={() => setShowMobileFilters((prev) => !prev)}
-              aria-expanded={showMobileFilters}
-              className="lg:hidden min-h-[40px] px-3.5 py-2 rounded-lg bg-white border border-[#D6D0C6] text-xs font-semibold text-[#1C1917] inline-flex items-center gap-2 cursor-pointer"
+              onClick={() => setIsFilterSheetOpen(true)}
+              className={`min-h-[40px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border whitespace-nowrap cursor-pointer ${
+                sheetFilterCount > 0
+                  ? 'bg-[#FDF3EE] border-[#D9531E] text-[#D9531E]'
+                  : 'bg-white border-[#D6D0C6] text-[#1C1917]'
+              }`}
             >
-              <SlidersHorizontal className="w-4 h-4 text-[#D9531E]" aria-hidden="true" />
-              Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              Filters & Sort
+              {sheetFilterCount > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-[#D9531E] text-white text-[10px] leading-none tabular-nums">
+                  {sheetFilterCount}
+                </span>
+              )}
             </button>
 
-            <p className="text-sm text-[#57534E] tabular-nums">
-              {mealsLoading ? (
-                'Loading meals...'
-              ) : (
-                <>
-                  Showing <strong className="text-[#1C1917]">{filteredMeals.length}</strong> of{' '}
-                  {meals.length} homemade meals
-                </>
-              )}
-            </p>
-          </div>
+            <button
+              type="button"
+              onClick={() => setDietFilter((prev) => (prev === 'Veg' ? 'All' : 'Veg'))}
+              className={`min-h-[40px] px-3 rounded-xl text-xs font-semibold border whitespace-nowrap cursor-pointer transition-colors ${
+                dietFilter === 'Veg'
+                  ? 'bg-[#1F6E43] border-[#1F6E43] text-white'
+                  : 'bg-white border-[#D6D0C6] text-[#57534E]'
+              }`}
+            >
+              Pure Veg
+            </button>
 
-          <div className="flex items-center gap-3">
-            {activeFilterCount > 0 && (
+            {totalActiveFilters > 0 && (
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="min-h-[40px] px-3 py-2 text-xs font-semibold text-[#D9531E] hover:underline inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] px-2.5 text-xs font-semibold text-[#D9531E] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                Clear All Filters
+                Clear
               </button>
             )}
-
-            <div className="flex items-center gap-2">
-              <label htmlFor="explore-sort-select" className="text-xs font-medium text-[#78716C] hidden sm:inline">
-                Sort by
-              </label>
-              <select
-                id="explore-sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="min-h-[40px] px-3.5 py-2 bg-white border border-[#D6D0C6] rounded-lg text-xs font-semibold text-[#1C1917] focus:border-[#D9531E]"
-              >
-                <option value="popularity">Popularity</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Rating: High to Low</option>
-              </select>
-            </div>
           </div>
         </div>
 
-        {/* Advanced Filter Panel (Always visible on desktop, collapsible on mobile) */}
-        <div
-          className={`${
-            showMobileFilters ? 'block' : 'hidden'
-          } lg:block bg-white border border-[#E7E3DC] rounded-xl p-5`}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 items-end">
-            {/* Min & Max Price */}
-            <div className="lg:col-span-3 space-y-1.5">
-              <p className="text-xs font-semibold text-[#57534E]">Price range (INR)</p>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="number"
-                  min={0}
-                  step={10}
-                  value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
-                  placeholder="Min ₹"
-                  aria-label="Minimum price in INR"
-                  className="w-full min-h-[40px] px-3 py-2 bg-[#FAF9F7] border border-[#D6D0C6] rounded-lg text-xs text-[#1C1917] tabular-nums focus:bg-white focus:border-[#D9531E]"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  step={10}
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
-                  placeholder="Max ₹"
-                  aria-label="Maximum price in INR"
-                  className="w-full min-h-[40px] px-3 py-2 bg-[#FAF9F7] border border-[#D6D0C6] rounded-lg text-xs text-[#1C1917] tabular-nums focus:bg-white focus:border-[#D9531E]"
-                />
-              </div>
-            </div>
+        {/* Result Count */}
+        <p className="text-xs text-[#57534E] tabular-nums">
+          {mealsLoading ? (
+            'Loading homemade meals...'
+          ) : (
+            <>
+              Showing <strong className="text-[#1C1917]">{filteredMeals.length}</strong> of{' '}
+              {meals.length} homemade meals
+            </>
+          )}
+        </p>
 
-            {/* Veg / Non-Veg */}
-            <div className="lg:col-span-3 space-y-1.5">
-              <p className="text-xs font-semibold text-[#57534E]">Dietary preference</p>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-[#F3F0EB] rounded-lg border border-[#E7E3DC]">
-                {(['All', 'Veg', 'Non-Veg'] as const).map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => setDietFilter(option)}
-                    className={`min-h-[34px] px-2 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                      dietFilter === option
-                        ? option === 'Non-Veg'
-                          ? 'bg-[#B91C1C] text-white'
-                          : option === 'Veg'
-                            ? 'bg-[#1F6E43] text-white'
-                            : 'bg-white text-[#1C1917] shadow-xs'
-                        : 'text-[#57534E] hover:text-[#1C1917]'
-                    }`}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Rating */}
-            <div className="lg:col-span-2 space-y-1.5">
-              <label htmlFor="explore-rating-filter" className="block text-xs font-semibold text-[#57534E]">
-                Minimum rating
-              </label>
-              <select
-                id="explore-rating-filter"
-                value={minRating}
-                onChange={(e) => setMinRating(Number(e.target.value))}
-                className="w-full min-h-[40px] px-3 py-2 bg-[#FAF9F7] border border-[#D6D0C6] rounded-lg text-xs font-semibold text-[#1C1917] focus:bg-white focus:border-[#D9531E]"
-              >
-                <option value={0}>All ratings</option>
-                <option value={4.5}>4.5 ★ & above</option>
-                <option value={4.7}>4.7 ★ & above</option>
-                <option value={4.8}>4.8 ★ & above</option>
-              </select>
-            </div>
-
-            {/* Availability */}
-            <div className="lg:col-span-2 space-y-1.5">
-              <label htmlFor="explore-availability-filter" className="block text-xs font-semibold text-[#57534E]">
-                Availability
-              </label>
-              <select
-                id="explore-availability-filter"
-                value={availabilityFilter}
-                onChange={(e) =>
-                  setAvailabilityFilter(e.target.value as 'All' | 'Available' | 'Unavailable')
-                }
-                className="w-full min-h-[40px] px-3 py-2 bg-[#FAF9F7] border border-[#D6D0C6] rounded-lg text-xs font-semibold text-[#1C1917] focus:bg-white focus:border-[#D9531E]"
-              >
-                <option value="All">All meals</option>
-                <option value="Available">Available today</option>
-                <option value="Unavailable">Currently unavailable</option>
-              </select>
-            </div>
-
-            {/* Clear All Filters Button */}
-            <div className="lg:col-span-2">
-              <Button
-                variant="outline"
-                size="sm"
-                fullWidth
-                onClick={clearAllFilters}
-                disabled={activeFilterCount === 0 && sortBy === 'popularity'}
-              >
-                Clear All Filters
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* Loading State */}
+        {/* Loading / Empty / Cards */}
         {mealsLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {[1, 2, 3, 4, 5, 6].map((idx) => (
+          <div className="space-y-4">
+            {[1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="bg-white border border-[#E7E3DC] rounded-xl overflow-hidden animate-pulse"
+                className="bg-white border border-[#E7E3DC] rounded-2xl overflow-hidden animate-pulse"
               >
-                <div className="aspect-[4/3] bg-[#F3F0EB]" />
-                <div className="p-5 space-y-3">
+                <div className="aspect-[16/10] bg-[#F3F0EB]" />
+                <div className="p-4 space-y-2.5">
                   <div className="h-3 bg-[#F3F0EB] rounded w-1/2" />
                   <div className="h-5 bg-[#F3F0EB] rounded w-3/4" />
                   <div className="h-3 bg-[#F3F0EB] rounded w-full" />
@@ -474,28 +354,28 @@ export const ExploreMeals: React.FC<ExploreMealsProps> = ({
             ))}
           </div>
         ) : filteredMeals.length === 0 ? (
-          /* Attractive Empty-Search State */
-          <div className="bg-white border border-[#E7E3DC] rounded-xl py-16 px-6 text-center space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-[#FDF3EE] text-[#D9531E] flex items-center justify-center mx-auto">
+          <div className="bg-white border border-[#E7E3DC] rounded-2xl py-12 px-5 text-center space-y-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#FDF3EE] text-[#D9531E] flex items-center justify-center mx-auto">
               <Search className="w-5 h-5" aria-hidden="true" />
             </div>
-            <div className="space-y-1.5 max-w-md mx-auto">
-              <h2 className="font-display text-2xl font-semibold text-[#1C1917]">
-                No homemade meals match your filters
+            <div className="space-y-1">
+              <h2 className="font-display text-xl font-semibold text-[#1C1917]">
+                No meals match your filters
               </h2>
-              <p className="text-sm text-[#57534E] leading-relaxed">
+              <p className="text-xs text-[#57534E] leading-relaxed">
                 {searchQuery
-                  ? `We couldn’t find any dishes matching “${searchQuery}” with the current filters.`
-                  : 'Try widening your price range, dietary preference, or rating filter to see more dishes from local home chefs.'}
+                  ? `No dishes found for “${searchQuery}” with the active filters.`
+                  : 'Try adjusting your price range, dietary preference, or rating filter.'}
               </p>
             </div>
-            <div className="pt-2">
-              <Button onClick={clearAllFilters}>Clear All Filters</Button>
+            <div className="pt-1">
+              <Button size="md" className="min-h-[44px] rounded-xl" onClick={clearAllFilters}>
+                Clear All Filters
+              </Button>
             </div>
           </div>
         ) : (
-          /* Responsive Food Cards Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <div className="space-y-4">
             {filteredMeals.map((meal) => (
               <MealCard
                 key={meal.mealId}
@@ -507,6 +387,202 @@ export const ExploreMeals: React.FC<ExploreMealsProps> = ({
           </div>
         )}
       </section>
+
+      {/* Mobile Filters & Sort Bottom Sheet */}
+      {isFilterSheetOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter and sort meals"
+        >
+          <div
+            className="fixed inset-0 bg-[#1C1917]/50 backdrop-blur-[2px]"
+            onClick={() => setIsFilterSheetOpen(false)}
+          />
+          <div className="relative w-full max-w-[430px] bg-white rounded-t-3xl shadow-2xl max-h-[86dvh] flex flex-col overflow-hidden">
+            {/* Drag Handle */}
+            <div className="pt-2.5 pb-1 flex justify-center">
+              <span className="w-10 h-1 rounded-full bg-[#D6D0C6]" aria-hidden="true" />
+            </div>
+
+            {/* Header */}
+            <div className="px-4 py-2.5 border-b border-[#E7E3DC] flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-[#1C1917]">
+                  Filters & Sort
+                </h2>
+                <p className="text-[11px] text-[#78716C] tabular-nums">
+                  {filteredMeals.length} meals matching
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFilterSheetOpen(false)}
+                aria-label="Close filters"
+                className="w-11 h-11 rounded-xl text-[#57534E] hover:bg-[#F3F0EB] inline-flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Filter Controls */}
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+              {/* Sort By */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#1C1917]">Sort by</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: 'popularity', label: 'Popularity' },
+                      { id: 'price-asc', label: 'Price: Low to High' },
+                      { id: 'price-desc', label: 'Price: High to Low' },
+                      { id: 'rating', label: 'Rating: High to Low' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSortBy(opt.id)}
+                      className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border text-left transition-colors cursor-pointer ${
+                        sortBy === opt.id
+                          ? 'bg-[#FDF3EE] border-[#D9531E] text-[#D9531E]'
+                          : 'bg-[#FAF9F7] border-[#E7E3DC] text-[#57534E]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Dietary Preference */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#1C1917]">Dietary preference</p>
+                <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F3F0EB] rounded-xl border border-[#E7E3DC]">
+                  {(['All', 'Veg', 'Non-Veg'] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setDietFilter(option)}
+                      className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        dietFilter === option
+                          ? option === 'Non-Veg'
+                            ? 'bg-[#B91C1C] text-white'
+                            : option === 'Veg'
+                              ? 'bg-[#1F6E43] text-white'
+                              : 'bg-white text-[#1C1917] shadow-xs'
+                          : 'text-[#57534E]'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Min & Max Price */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#1C1917]">Price range (INR)</p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <input
+                    type="number"
+                    min={0}
+                    step={10}
+                    value={minPrice}
+                    onChange={(e) => setMinPrice(e.target.value)}
+                    placeholder="Min ₹"
+                    aria-label="Minimum price in INR"
+                    className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm text-[#1C1917] tabular-nums focus:bg-white focus:border-[#D9531E]"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    step={10}
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                    placeholder="Max ₹"
+                    aria-label="Maximum price in INR"
+                    className="w-full min-h-[44px] px-3.5 bg-[#FAF9F7] border border-[#D6D0C6] rounded-xl text-sm text-[#1C1917] tabular-nums focus:bg-white focus:border-[#D9531E]"
+                  />
+                </div>
+              </div>
+
+              {/* Minimum Rating */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#1C1917]">Minimum rating</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {[
+                    { value: 0, label: 'Any' },
+                    { value: 4.5, label: '4.5 ★' },
+                    { value: 4.7, label: '4.7 ★' },
+                    { value: 4.8, label: '4.8 ★' },
+                  ].map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => setMinRating(item.value)}
+                      className={`min-h-[40px] rounded-xl text-xs font-semibold border tabular-nums cursor-pointer ${
+                        minRating === item.value
+                          ? 'bg-[#FDF3EE] border-[#D9531E] text-[#D9531E]'
+                          : 'bg-[#FAF9F7] border-[#E7E3DC] text-[#57534E]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Availability */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#1C1917]">Meal availability</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: 'All', label: 'All meals' },
+                      { id: 'Available', label: 'Available' },
+                      { id: 'Unavailable', label: 'Sold out' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setAvailabilityFilter(opt.id)}
+                      className={`min-h-[40px] px-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                        availabilityFilter === opt.id
+                          ? 'bg-[#FDF3EE] border-[#D9531E] text-[#D9531E]'
+                          : 'bg-[#FAF9F7] border-[#E7E3DC] text-[#57534E]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Pinned Sheet Footer */}
+            <div className="p-4 border-t border-[#E7E3DC] bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-2.5">
+              <Button
+                variant="outline"
+                fullWidth
+                className="min-h-[46px] rounded-xl"
+                onClick={clearAllFilters}
+              >
+                Clear All
+              </Button>
+              <Button
+                fullWidth
+                className="min-h-[46px] rounded-xl"
+                onClick={() => setIsFilterSheetOpen(false)}
+              >
+                Show {filteredMeals.length} Meals
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

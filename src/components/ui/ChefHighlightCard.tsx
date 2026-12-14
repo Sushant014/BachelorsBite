@@ -15,58 +15,53 @@ interface ChefHighlightCardProps {
 
 export const ChefHighlightCard: React.FC<ChefHighlightCardProps> = ({ chef, onViewProfile }) => {
   return (
-    <article className="bg-white border border-[#E7E3DC] rounded-xl overflow-hidden flex flex-col transition-[border-color,box-shadow] duration-200 hover:border-[#D6D0C6] hover:shadow-sm">
+    <article className="bg-white border border-[#E7E3DC] rounded-2xl overflow-hidden flex flex-col">
       <ImageFrame
         src={chef.image}
         alt={`${chef.name} — ${chef.kitchenName}`}
         fallbackTitle={chef.name}
-        aspectClass="aspect-[4/3]"
+        aspectClass="aspect-[16/10]"
       />
 
-      <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-        <div className="space-y-2.5">
-          {/* Unboxed chef trust & rating metadata */}
-          <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-xs text-[#78716C]">
-            <span className="font-medium text-[#1F6E43]">FSSAI Verified</span>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1 tabular-nums text-[#57534E]">
-              <Star className="w-3 h-3 text-[#D9531E] fill-[#D9531E]" aria-hidden="true" />
-              {chef.rating.toFixed(1)} ({chef.totalReviews} reviews)
+      <div className="p-4 flex-1 flex flex-col justify-between gap-4">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#1F6E43]">FSSAI Verified</span>
+            <span className="inline-flex items-center gap-1 tabular-nums font-semibold text-[#1C1917]">
+              <Star className="w-3.5 h-3.5 text-[#D9531E] fill-[#D9531E]" aria-hidden="true" />
+              {chef.rating.toFixed(1)}
+              <span className="text-[#78716C] font-normal">({chef.totalReviews})</span>
             </span>
           </div>
 
           <div>
-            <h3 className="font-display text-xl font-semibold text-[#1C1917] leading-snug">
+            <h3 className="font-display text-lg font-semibold text-[#1C1917] leading-snug">
               {chef.name}
             </h3>
-            <p className="text-sm font-medium text-[#D9531E] mt-0.5">
-              {chef.kitchenName}
-            </p>
+            <p className="text-xs font-medium text-[#D9531E] mt-0.5">{chef.kitchenName}</p>
             {chef.location && (
               <p className="inline-flex items-center gap-1 text-xs text-[#78716C] mt-1">
-                <MapPin className="w-3.5 h-3.5 text-[#78716C]" aria-hidden="true" />
+                <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 {chef.location}
               </p>
             )}
           </div>
 
-          <p className="text-sm text-[#57534E] leading-relaxed line-clamp-2">
-            {chef.bio}
-          </p>
+          <p className="text-xs text-[#57534E] leading-relaxed line-clamp-2">{chef.bio}</p>
 
-          <p className="text-xs text-[#78716C] pt-1">
+          <p className="text-xs text-[#78716C]">
             <span className="font-semibold text-[#57534E]">Specialties:</span> {chef.specialties}
           </p>
         </div>
 
-        <div className="pt-4 border-t border-[#E7E3DC] flex items-center justify-between gap-4">
-          <span className="text-xs text-[#78716C] tabular-nums">
+        <div className="pt-3 border-t border-[#E7E3DC] flex items-center justify-between gap-3">
+          <span className="text-[11px] text-[#78716C] tabular-nums truncate">
             Lic. {chef.fssaiLicense}
           </span>
           <button
             type="button"
             onClick={() => onViewProfile(chef)}
-            className="min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold bg-[#FAF9F7] text-[#1C1917] border border-[#D6D0C6] hover:border-[#D9531E] hover:text-[#D9531E] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#FAF9F7] text-[#1C1917] border border-[#D6D0C6] active:border-[#D9531E] active:text-[#D9531E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
             View Profile
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
